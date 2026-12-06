@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-accent="tosca">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f5efe6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#16110d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0a0a0c">
 <title>Teman Jamming</title>
+<script>try{var a=localStorage.getItem("tj-accent");if(a)document.documentElement.dataset.accent=a}catch(e){}</script>
 <link rel="stylesheet" href="teman-jamming.css">
 </head>
-<body>
+<body data-mode="rekam">
 <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
 <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
 <symbol id="i-guitar" viewBox="0 0 24 24"><path d="m11.9 12.1 4.514-4.514"/><path d="M20.1 2.3a1 1 0 0 0-1.4 0l-1.114 1.114A2 2 0 0 0 17 4.828v1.344a2 2 0 0 1-.586 1.414A2 2 0 0 1 17.828 7h1.344a2 2 0 0 0 1.414-.586L21.7 5.3a1 1 0 0 0 0-1.4z"/><path d="m6 16 2 2"/><path d="M8.23 9.85A3 3 0 0 1 11 8a5 5 0 0 1 5 5 3 3 0 0 1-1.85 2.77l-.92.38A2 2 0 0 0 12 18a4 4 0 0 1-4 4 6 6 0 0 1-6-6 4 4 0 0 1 4-4 2 2 0 0 0 1.85-1.23z"/></symbol>
@@ -43,11 +43,48 @@
   <button id="fs" class="fsb" aria-label="Layar penuh"><svg class="ico f-in" aria-hidden="true"><use href="#i-expand"/></svg><svg class="ico f-out" aria-hidden="true"><use href="#i-shrink"/></svg></button>
 </header>
 
-<div class="qrow">
-  <button class="pill" id="oSet" aria-label="Buka pengaturan lagu"><svg class="ico" aria-hidden="true"><use href="#i-tune"/></svg><span id="sum">Lagu</span><svg class="ico chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
+<div class="seg" role="group" aria-label="Mode"><button type="button" data-m="rekam"><i class="sd"></i>Rekam</button><button type="button" data-m="jam">Jamming</button></div>
+
+<div class="lyr rk-only" id="lyr">
+  <select id="lrPick" aria-label="Pilih lagu"></select>
+  <div class="lyv" id="lyv"><div class="lycapo" id="lyCapo" hidden><span id="lyBE" hidden>Mendengar</span><span id="lyBT" hidden>Kunci</span><span id="lyBC" hidden>Capo</span></div><div id="lyBody"></div><div class="lysp"></div></div>
+  <div class="lyset" id="lySet" hidden>
+    <div class="lyrow"><span>Huruf</span><div><button type="button" id="fzM" aria-label="Huruf lebih kecil"><span class="fa s">A</span></button><button type="button" id="fzP" aria-label="Huruf lebih besar"><span class="fa">A</span></button></div></div>
+    <div class="lyrow"><span>Ubah kunci<button type="button" class="lyq" data-h="hTr" aria-expanded="false" aria-label="Penjelasan ubah kunci">?</button></span><div><button type="button" id="trM" aria-label="Kunci turun satu semitone">−</button><b id="trV">Asli</b><button type="button" id="trP" aria-label="Kunci naik satu semitone">+</button></div></div>
+    <div class="lyhint" id="hTr" hidden>Transpose: nada lagu naik atau turun, bunyi ikut berubah.</div>
+    <div class="lyrow"><span>Capo<button type="button" class="lyq" data-h="hCap" aria-expanded="false" aria-label="Penjelasan capo">?</button></span><div><button type="button" id="capM" aria-label="Capo turun">−</button><b id="capV">Tanpa capo</b><button type="button" id="capP" aria-label="Capo naik">+</button></div></div>
+    <div class="lyhint" id="hCap" hidden>Bunyi tetap, hanya bentuk jari yang berubah.</div>
+    <button type="button" id="lySug" class="lyrst">Saran capo</button>
+    <div class="lysum lysug" id="lySugR" hidden><span id="lySugT"></span><button type="button" id="lySugOk" hidden>Pakai</button></div>
+    <div class="lysum" id="lySum" hidden></div>
+    <button type="button" id="lyReset" class="lyrst" hidden>Atur ulang kunci dan capo</button>
+    <div class="lyhint">Salah chord? Tahan chord di lirik untuk memperbaikinya.</div>
+    <div class="lyrow"><span>Ikuti permainan<button type="button" class="lyq" data-h="hEar" aria-expanded="false" aria-label="Penjelasan ikuti permainan">?</button></span><div><button type="button" id="lyEar" aria-pressed="false">Mati</button></div></div>
+    <div class="lyhint" id="hEar" hidden>Saat merekam, mic mendengarkan chord yang kamu mainkan dan menggeser lirik kalau gulir tertinggal atau kecepatan. Gulir waktu tetap jalan; kalau mic tidak mendengar jelas, tidak ada yang berubah. Paling cocok untuk gitar yang dekat mic. Iringan lewat speaker ikut terdengar mic.</div>
+    <div class="lyrow tmp"><span>Tempo</span><div><button type="button" id="lyT5m" aria-label="Tempo turun 5">−5</button><button type="button" id="lyT1m" aria-label="Tempo turun 1">−</button><b id="lyTv">100 BPM</b><button type="button" id="lyT1p" aria-label="Tempo naik 1">+</button><button type="button" id="lyT5p" aria-label="Tempo naik 5">+5</button></div></div>
+  </div>
+  <div class="lyed" id="lyEd" hidden>
+    <div class="lyedh"><b>Ubah chord</b><button type="button" id="lyEdX" aria-label="Batal">✕</button></div>
+    <div class="lyedr"><input type="text" id="lyEdI" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Nama chord"><button type="button" id="lyEdOk">Simpan</button><button type="button" id="lyEdDel">Hapus</button></div>
+    <div class="lyhint" id="lyEdN"></div>
+  </div>
+  <div class="lyctl">
+    <button type="button" id="lyBack" aria-label="Ulang dari awal"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 5v14M19 5 9 12l10 7z"/></svg></button>
+    <button type="button" id="lyPlay" aria-label="Jalankan atau jeda gulir"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg></button>
+    <span class="lysep"></span>
+    <button type="button" id="lySm" aria-label="Gulir lebih lambat"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><span id="lySv">1.0×</span><button type="button" id="lyPl" aria-label="Gulir lebih cepat"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <span class="lysep"></span>
+    <button type="button" id="lyAtur" aria-pressed="false" aria-label="Atur huruf, kunci, capo, dan tempo"><svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg></button>
+    <button type="button" id="bkp" aria-pressed="false" aria-label="Iringan"><svg class="ico" aria-hidden="true"><use href="#i-guitar"/></svg><span id="bkpT" class="sr">Iringan: mati</span></button>
+  </div>
+  <div class="lyoffer" id="lyOffer" hidden><span id="lyOfferT"></span><button type="button" id="lyOk">Pakai</button><button type="button" id="lyNo">Abaikan</button></div>
 </div>
 
-<div class="card hero">
+<div class="qrow jm-only">
+  <button class="pill" id="oSet" aria-label="Buka pengaturan lagu"><svg class="ico" aria-hidden="true"><use href="#i-tune"/></svg><span class="pl">Lagu</span><span id="sum">Kunci</span><svg class="ico chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
+</div>
+
+<div class="card hero jm-only">
   <div id="cur">–</div>
   <div id="tones"></div>
   <div id="dg"></div>
@@ -60,7 +97,7 @@
   <details class="lg" id="lgG"><summary>Cara baca diagram</summary><p>Angka di titik = jari: 1 telunjuk · 2 tengah · 3 manis · 4 kelingking. Garis panjang = barre (telunjuk menekan beberapa senar). Kalau capo dipasang, nama chord yang tampil adalah bentuk jarinya.</p></details>
 </div>
 
-<div class="card">
+<div class="card jm-only">
   <div class="row" id="chips"></div>
   <div id="strumw"><div class="shd"><div class="cap" id="strumcap">Pola strumming (↓ turun, ↑ naik)</div>
   <button class="lnk" id="oStrum">Ubah pola</button></div>
@@ -75,14 +112,19 @@
   </div>
 </div>
 
+<div class="qa">
+  <button data-open="tIring" class="jm-only"><svg class="ico" aria-hidden="true"><use href="#i-guitar"/></svg><span>Iringan</span></button>
+  <button data-open="tMix"><svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg><span>Mixer</span></button>
+</div>
+
 <div class="bar">
+  <button class="rkbadge" id="rkbadge" hidden></button>
   <div class="wl" id="wlst"></div>
   <div class="dock" role="group" aria-label="Menu">
-    <button data-open="tLagu"><svg class="ico" aria-hidden="true"><use href="#i-music"/></svg><span>Lagu</span></button>
-    <button data-open="tIring"><svg class="ico" aria-hidden="true"><use href="#i-guitar"/></svg><span>Iringan</span></button>
+    <button data-open="tLatih" data-tool="tlProg"><svg class="ico" aria-hidden="true"><use href="#i-cap"/></svg><span>Latih</span></button>
     <button id="go">▶ Mulai</button>
-    <button data-open="tMix"><svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg><span>Mixer</span></button>
-    <button data-open="tLatih"><svg class="ico" aria-hidden="true"><use href="#i-cap"/></svg><span>Latih</span></button>
+    <button id="hRec" class="hrec"><i class="dotr"></i><span id="hRecT">Rekam</span></button>
+    <button data-open="tAlat"><svg class="ico" aria-hidden="true"><use href="#i-tune"/></svg><span>Alat</span></button>
   </div>
 </div>
 
@@ -91,35 +133,66 @@
 
 <section id="sheet" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="true">
   <div class="shh">
-    <div class="tabs">
-      <button class="tab on" data-t="tLagu"><svg class="ico" aria-hidden="true"><use href="#i-music"/></svg><span>Lagu</span></button>
-      <button class="tab" data-t="tIring"><svg class="ico" aria-hidden="true"><use href="#i-guitar"/></svg><span>Iringan</span></button>
-      <button class="tab" data-t="tMix"><svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg><span>Mixer</span></button>
-      <button class="tab" data-t="tLatih"><svg class="ico" aria-hidden="true"><use href="#i-cap"/></svg><span>Latih</span></button>
-    </div>
-    <button id="shx" aria-label="Tutup"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
+    <h2 class="sht" id="shT">Lagu</h2>
+    <button id="shx" aria-label="Tutup">Selesai</button>
   </div>
   <div class="shb" id="shb">
 
 
+        <div class="pn" id="tAlat">
+      <div class="lgl">
+        <button class="lrow" data-open="tRekam"><i><svg class="ico" aria-hidden="true"><use href="#i-mic"/></svg></i><span><b>Studio rekam</b><small>Atur suara, equalizer, dan simpan hasil rekaman</small></span></button>
+        <button class="lrow" data-open="tMix"><i><svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg></i><span><b>Mixer</b><small>Volume drum, bass, pad, dan gitar</small></span></button>
+        <button class="lrow" data-open="tLatih" data-tool="tlTuner" data-from="tAlat"><i><svg class="ico" aria-hidden="true"><use href="#i-wave"/></svg></i><span><b>Penyetel gitar</b><small>Setel senar lewat mikrofon HP</small></span></button>
+        <button class="lrow" data-open="tLatih" data-tool="tlMetro" data-from="tAlat"><i><svg class="ico" aria-hidden="true"><use href="#i-timer"/></svg></i><span><b>Metronom &amp; tap tempo</b><small>Klik ketukan murni; ketuk untuk cari tempo lagu</small></span></button>
+        <button class="lrow" data-open="tLirik"><i><svg class="ico" aria-hidden="true"><use href="#i-bookmark"/></svg></i><span><b>Lagu &amp; lirik</b><small id="lrN">0 tersimpan</small></span></button>
+      </div>
+      <div class="card"><label class="mt0">Tema warna</label>
+        <div class="hint">Mengganti warna tombol, saklar, dan penanda aktif di seluruh app. Tidak memengaruhi suara.</div>
+        <div class="swa" id="swa"><button type="button" data-a="tosca" aria-label="Tosca"></button><button type="button" data-a="emas" aria-label="Emas"></button><button type="button" data-a="koral" aria-label="Koral"></button><button type="button" data-a="ungu" aria-label="Ungu"></button><button type="button" data-a="biru" aria-label="Biru"></button><button type="button" data-a="jeruk" aria-label="Jeruk"></button></div>
+        <div class="hint" id="swn"></div></div>
+    </div>
+
+    <div class="pn" id="tLirik">
+      <div class="card"><label class="mt0">Lagu tersimpan</label><div id="lrList"></div></div>
+      <div class="card">
+        <label class="mt0">Cadangan</label>
+        <div class="hint">Lagu disimpan di browser ini saja (per alamat situs). Kalau alamat berganti atau data browser dibersihkan, lagu hilang. Unduh cadangan secara berkala.</div>
+        <div class="svr"><button type="button" id="lrExp">Unduh cadangan</button><button type="button" id="lrImp">Pulihkan…</button></div>
+        <input type="file" id="lrFile" accept=".json,application/json" hidden>
+        <div class="hint" id="lrBk"></div>
+      </div>
+      <div class="card">
+        <label class="mt0">Tempel lagu</label>
+        <input id="lrName" class="lrin" placeholder="Judul lagu" maxlength="40" autocomplete="off">
+        <textarea id="lrRaw" class="lrin" rows="8" spellcheck="false" placeholder="Tempel chord di atas lirik, contoh:&#10;Verse 1&#10;C        G&#10;Lirik baris pertama"></textarea>
+        <div class="hint" id="lrStat"></div>
+        <div class="svr"><button type="button" id="lrMk">↺ Sisipkan penanda ulang bagian</button></div>
+        <div class="hint">Lagu kembali ke reff atau bagian lain? Taruh kursor di baris terakhir sebelum kembali, ketuk tombol di atas, lalu ganti nama bagiannya. Atau ketik sendiri satu baris: <b>(Kembali ke Reff)</b>, <b>(Ulang Reff 2x)</b>, atau <b>&gt;&gt; Reff</b>. Saat gulir sampai di baris itu, lirik lompat ke bagian tadi, jalan sampai bagian itu habis, lalu lanjut ke baris sesudah penanda.</div>
+        <div class="svr"><button id="lrSave">Simpan</button><button id="lrClear" type="button">Kosongkan</button></div>
+        <label>Pratinjau</label>
+        <div id="lrPrev" class="lpv"></div>
+      </div>
+    </div>
+
     <div class="pn on" id="tLagu">
       <div class="sh first">Dasar lagu</div>
       <div class="card">
-        <div class="g2">
-          <div><label class="mt0">Kunci</label><select id="key"></select></div>
-          <div><label class="mt0">Genre</label><select id="genre"></select></div>
-        </div>
+        <label class="mt0">Kunci</label>
+        <select id="key"></select>
         <label>Progresi</label>
         <select id="prog"></select>
-        <div class="g2">
-          <div id="capow"><label>Capo</label><select id="capo"></select></div>
-          <div><label>Birama</label><select id="rfmet" aria-label="Birama"><option value="8">4/4</option><option value="7">7/8</option><option value="10">5/4</option></select></div>
-        </div>
-        <div class="hint">Capo: chord yang tampil jadi bentuk jari, bunyinya tetap sesuai kunci. Birama berlaku untuk drum, bass, pad, dan riff. Di 7/8 dan 5/4 pola drum/bass disederhanakan, strumming dan petikan tetap 8 langkah.</div>
         <label>Tempo</label>
         <input type="range" id="bpm" min="50" max="180" value="100" aria-label="Tempo">
-        <label>Lama tiap chord</label>
-        <div class="tg mt0"><button id="bars">1 bar / chord</button></div>
+        <details class="adv" id="lagAdv"><summary>Lanjutan: capo, birama, lama chord</summary>
+          <div class="g2">
+            <div id="capow"><label>Capo</label><select id="capo"></select></div>
+            <div><label>Birama</label><select id="rfmet" aria-label="Birama"><option value="8">4/4</option><option value="7">7/8</option><option value="10">5/4</option></select></div>
+          </div>
+          <div class="hint">Capo: chord tampil sebagai bentuk jari, bunyi tetap sesuai kunci. Birama berlaku untuk drum, bass, pad, dan riff.</div>
+          <label>Lama tiap chord</label>
+          <div class="tg mt0"><button id="bars">1 bar / chord</button></div>
+        </details>
       </div>
       <div class="sh">Buat, simpan &amp; ekspor</div>
       <details class="card dtl" id="susunD"><summary><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-list"/></svg></span><span class="tt">Susun progresi sendiri</span></summary>
@@ -131,10 +204,10 @@
           <button id="fromP">Salin dari progresi terpilih</button>
           <button id="clr">Kosongkan</button>
         </div>
-        <label>Simpan sebagai lagu</label>
-        <div class="svr"><input id="sname" placeholder="Nama lagu" maxlength="30" autocomplete="off"><button id="save">Simpan</button></div>
+        <label>Simpan sebagai progresi-ku</label>
+        <div class="svr"><input id="sname" placeholder="Nama progresi" maxlength="30" autocomplete="off"><button id="save">Simpan</button></div>
       </details>
-      <details class="card dtl" id="songD"><summary><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-bookmark"/></svg></span><span class="tt">Lagu-ku</span><em id="songsum">0 tersimpan</em></summary>
+      <details class="card dtl" id="songD"><summary><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-bookmark"/></svg></span><span class="tt">Progresi-ku</span><em id="songsum">0 tersimpan</em></summary>
         <div id="songs"></div>
       </details>
       <details class="card dtl" id="xpD"><summary><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg></span><span class="tt">Ekspor audio (WAV / MP3)</span></summary>
@@ -155,28 +228,39 @@
 
     <div class="pn" id="tIring">
       <div class="card">
+        <label class="mt0">Gaya iringan</label>
+        <div id="gaya"></div>
+        <div hidden><select id="genre" aria-label="Gaya"></select></div>
+        <div class="hint">Gaya mengatur drum, bass, pola strum, dan tempo. Gaya Grunge, Metal, dan Sholawat juga menyetel kunci dan progresi yang cocok.</div>
+      </div>
+      <div class="card">
         <label class="mt0">Gitar iringan</label>
         <div class="seg" id="gmode" role="group" aria-label="Mode gitar">
           <button data-m="">Mati</button><button data-m="s">Strum</button><button data-m="p">Petik</button><button data-m="r">Riff</button>
         </div>
         <div class="hint" id="gmh"></div>
         <div class="ged" id="gedS">
-        <div class="cap mt0">Ketuk kotak untuk ganti: ↓ turun, ↑ naik, ✕ teredam, · diam</div>
+        <div class="cap mt0">Pola siap pakai</div>
+        <div class="pre" id="spre"></div>
+        <details class="adv"><summary>Ubah pola sendiri</summary>
+        <div class="cap">Atau ketuk kotak untuk ubah sendiri: ↓ turun, ↑ naik, ✕ teredam, · diam</div>
         <div class="strum" id="sed"></div>
         <div class="sct" id="sct"><span>1</span><span>&amp;</span><span>2</span><span>&amp;</span><span>3</span><span>&amp;</span><span>4</span><span>&amp;</span></div>
-        <div class="pre" id="spre"></div>
-        <div class="hint">Pola ikut tampil di layar utama. Ganti genre = pola kembali ke bawaan genre.</div>
+                <div class="hint">Pola ikut tampil di layar utama. Ganti genre = pola kembali ke bawaan genre.</div>
         <details class="adv" id="lgT"><summary>Teknik lanjutan</summary>
           <div class="tg"><button id="sacc">Mode aksen: mati</button><button id="spm">Palm mute: mati</button></div>
           <div class="tg"><button id="sx">Strum teredam ✕: mati</button><button id="s16">Grid 16 ketukan: mati</button></div>
           <div class="hint">⇓ ⇑ = aksen (lebih keras): nyalakan Mode aksen, lalu ketuk kotak ↓ atau ↑. ✕ = strum teredam (senar dikendurkan tangan kiri, bunyi “cek”): nyalakan, lalu ketuk kotak sampai muncul ✕. Palm mute = telapak tangan kanan menahan senar dekat jembatan, bunyi pendek dan tumpul. Grid 16 ketukan = tiap ketukan dibagi 4 (1 e &amp; a), untuk pola funk dan 16th. Kembali ke 8 ketukan membuang ketukan “e” dan “a”.</div>
         </details>
+        </details>
         </div>
         <div class="ged" id="gedP" hidden>
-        <div class="cap mt0">Ketuk kotak untuk menaruh atau membuang nada. Baris = senar, kolom = ketukan. Nada mengikuti chord yang sedang jalan.</div>
-        <div class="pkg" id="pkg"></div>
+        <div class="cap mt0">Pola siap pakai</div>
         <div class="pre" id="ppre"></div>
-        <details class="adv" id="pktab"><summary>Tab 6 senar</summary>
+        <details class="adv"><summary>Ubah pola sendiri</summary>
+        <div class="cap">Atau ketuk kotak untuk menaruh/membuang nada. Baris = senar, kolom = ketukan.</div>
+        <div class="pkg" id="pkg"></div>
+                <details class="adv" id="pktab"><summary>Tab 6 senar</summary>
           <div class="cap" id="tabcn"></div>
           <div class="tabn" id="tabn"></div>
           <div class="hint">Angka = fret pada chord yang sedang jalan (0 = senar kosong; kalau pakai capo, dihitung dari capo). Kolom yang menyala = ketukan yang sedang dimainkan. Baris “jari” = jari tangan kanan yang memetik: p ibu jari (senar 6-4), i telunjuk (senar 3), m jari tengah (senar 2), a jari manis (senar 1). Dua huruf, mis. p+a, berarti dipetik bersamaan.</div>
@@ -186,9 +270,13 @@
           <div class="tg"><button id="pktop">Senar 3-2-1: disembunyikan</button><button id="pkth">Bass akar/kelima: disembunyikan</button><button id="pkclr">Kosongkan pola</button></div>
           <div class="hint">Awalnya hanya senar bass (6, 5, 4) yang tampil. Tampilkan senar 3, 2, 1 kalau mau membuat petikan melodi. Senar atas otomatis tampil kalau polanya memakainya. Kalau senar yang kamu pilih tidak dipetik di chord itu (mis. senar 6 pada C), nada bass pindah ke senar terdekat yang dipetik. Palm mute di bagian strumming ikut berlaku untuk petikan. Baris R (akar) dan F (kelima) dipakai untuk Travis picking: ibu jari bergantian memetik bass akar dan bass kelima chord yang sedang jalan, jadi nadanya ikut berubah tiap chord. Bass kelima kadang jatuh di senar yang tidak dipetik di bentuk chord biasa (mis. senar 6 fret 3 pada C), dan itu memang begitu aturan Travis. Baris R/F otomatis tampil kalau polanya memakainya.</div>
         </details>
+        </details>
         </div>
         <div class="ged" id="gedR" hidden>
-        <div class="tg mt0"><button id="rffol">Ikuti chord: nyala</button></div>
+        <label class="mt0">Contoh riff <small class="lsm">memilih 7/8 atau 5/4 otomatis mengatur birama lagu</small></label>
+        <div id="rfpre"></div>
+        <details class="adv"><summary>Ubah riff sendiri</summary>
+        <div class="tg"><button id="rffol">Ikuti chord: nyala</button></div>
         <div class="cap">Ketuk kotak, lalu ketuk nomor fret. Baris = senar (1 di atas), kolom = ketukan. PM = palm mute.</div>
         <div class="tg" id="rfbt" hidden></div>
         <div class="tg" id="rfhf" hidden><button data-h="0">Ketukan 1–2</button><button data-h="1">Ketukan 3–4</button></div>
@@ -196,8 +284,6 @@
         <div class="cap" id="rfsel"></div>
         <div class="rfkp" id="rfkp"></div>
         <div class="tg"><button id="rfadv" class="on">Maju otomatis: nyala</button><button id="rfcp" hidden>Salin bar ini ke semua bar</button></div>
-        <label>Contoh riff <small class="lsm">memilih 7/8 atau 5/4 otomatis mengatur birama lagu</small></label>
-        <div id="rfpre"></div>
         <details class="adv" id="rfadvd"><summary>Pengaturan riff</summary>
           <div class="g2">
             <div><label>Panjang</label><select id="rfbars" aria-label="Panjang riff"><option value="1">1 bar</option><option value="2">2 bar</option><option value="4">4 bar</option></select></div>
@@ -214,8 +300,9 @@
           <button class="wb" id="rfclr">Kosongkan riff</button>
         </details>
         <div class="hint">Pola ikut tampil di layar utama dan ikut di hasil ekspor. Capo tidak berpengaruh. Riff tersimpan di perangkat ini. Satu ketukan = satu langkah 8th note; beberapa nada di satu kolom dibunyikan bersamaan (power chord).</div>
+        </details>
         </div>
-        <button class="wb" id="gogo">Tutup &amp; putar</button>
+        <button class="wb stk" id="gogo">Tutup &amp; putar</button>
       </div>
       <div class="card">
         <label class="mt0">Suara gitar</label>
@@ -244,20 +331,80 @@
     </div>
 
     <div class="pn" id="tMix">
-      <div class="card">
-        <label class="mt0">Volume</label>
+      <div class="mixer" role="group" aria-label="Mixer">
         <div class="mx" data-ch="drum"><span class="mn"><svg class="ico" aria-hidden="true"><use href="#i-drum"/></svg>Drum</span><input type="range" min="0" max="100" value="70" aria-label="Volume drum"><span class="mv">70</span><button class="mt" aria-label="Bisukan drum"><svg class="ico i-vol" aria-hidden="true"><use href="#i-vol"/></svg><svg class="ico i-mute" aria-hidden="true"><use href="#i-mute"/></svg></button></div>
         <div class="mx" data-ch="bass"><span class="mn"><svg class="ico" aria-hidden="true"><use href="#i-bass"/></svg>Bass</span><input type="range" min="0" max="100" value="70" aria-label="Volume bass"><span class="mv">70</span><button class="mt" aria-label="Bisukan bass"><svg class="ico i-vol" aria-hidden="true"><use href="#i-vol"/></svg><svg class="ico i-mute" aria-hidden="true"><use href="#i-mute"/></svg></button></div>
         <div class="mx" data-ch="pad"><span class="mn"><svg class="ico" aria-hidden="true"><use href="#i-wave"/></svg>Pad</span><input type="range" min="0" max="100" value="70" aria-label="Volume pad"><span class="mv">70</span><button class="mt" aria-label="Bisukan pad"><svg class="ico i-vol" aria-hidden="true"><use href="#i-vol"/></svg><svg class="ico i-mute" aria-hidden="true"><use href="#i-mute"/></svg></button></div>
         <div class="mx" data-ch="gtr"><span class="mn"><svg class="ico" aria-hidden="true"><use href="#i-guitar"/></svg>Gitar</span><input type="range" min="0" max="100" value="70" aria-label="Volume gitar"><span class="mv">70</span><button class="mt" aria-label="Bisukan gitar"><svg class="ico i-vol" aria-hidden="true"><use href="#i-vol"/></svg><svg class="ico i-mute" aria-hidden="true"><use href="#i-mute"/></svg></button></div>
-        <div class="hint">Tombol speaker membisukan satu kanal. Untuk mendengar gitar saja, bisukan Drum, Bass, dan Pad. Pad, drum fill, dan hitungan mundur ada di tab Iringan.</div>
       </div>
+      <div class="hint hp">Geser tuas ke atas atau bawah. Ketuk dua kali pada tuas untuk kembali ke 70. Tombol speaker membisukan satu kanal. Pad, drum fill, dan hitungan mundur ada di tab Iringan.</div>
+    </div>
+
+    <div class="pn" id="tRekam">
+      <div class="card rkhero">
+        <div class="rkT" id="rkTime">00:00</div>
+        <button class="wb rkr go rkbig" id="rkGo">● Rekam + putar backing</button>
+        <button class="wb rkr rkbig" id="rkRec" disabled>● Mulai rekam</button>
+        <div class="hint" id="rkSt">Mic menyala otomatis saat merekam dan mati lagi setelah rekaman selesai. Pakai headset kalau iringan hidup, supaya iringan tidak terekam dua kali.</div>
+        <button class="rksw" id="rkBk" aria-pressed="true"><span>Rekam ikut backing jamming</span><i></i></button>
+        <div class="hint">Berhenti dari tombol merah di beranda atau tombol “Berhenti” di sini. Maksimal 10 menit per rekaman. Pindah mode dikunci selama merekam.</div>
+      </div>
+      <div class="card" id="rkOut" hidden>
+          <label class="mt0">Hasil rekaman</label>
+          <audio id="rkAud" controls preload="metadata"></audio>
+          <div class="hint" id="rkOutI"></div>
+          <div class="tg"><button class="wb" id="rkWav">Unduh WAV</button>
+          <button class="wb" id="rkMp3">Unduh MP3</button>
+          <button class="wb" id="rkShare">Bagikan…</button></div>
+          <div class="hint" id="rkMp3S"></div>
+        </div>
+      <div class="card">
+        <label class="mt0">Suara</label>
+        <div class="seg s3" id="rkPre"><button data-p="mentah">Mentah</button><button data-p="hangat">Hangat</button><button data-p="konser">Konser</button></div>
+        <div class="hint">Mentah: suara apa adanya. Hangat: sedikit kompresor + reverb tipis. Konser: reverb besar dan lebih keras. Slider di bawah tetap bisa diubah setelah memilih.</div>
+        <details class="adv"><summary>Atur lebih detail</summary>
+          <div class="rks"><div class="rkt"><span>Reverb</span><b id="rkRevV"></b></div><input type="range" id="rkRev" min="0" max="100" step="1" value="30" aria-label="Reverb"></div>
+          <div class="rks"><div class="rkt"><span>Volume</span><b id="rkVolV"></b></div><input type="range" id="rkVol" min="0" max="200" step="1" value="100" aria-label="Volume"></div>
+          <div class="rks"><div class="rkt"><span>Haluskan nada tinggi</span><b id="rkHiV"></b></div><input type="range" id="rkHi" min="0" max="100" step="1" value="40" aria-label="Haluskan nada tinggi"></div>
+          <div class="rks"><div class="rkt"><span>Bersihkan noise</span><b id="rkClV"></b></div><input type="range" id="rkCl" min="0" max="100" step="1" value="60" aria-label="Bersihkan noise"></div>
+          <div class="rks"><div class="rkt"><span>Gerbang hening</span><b id="rkNzV"></b></div><input type="range" id="rkNz" min="0" max="100" step="1" value="40" aria-label="Gerbang hening"></div>
+          <button class="wb" id="rkCal">Ukur noise sekitar (diam 3 detik)</button>
+        </details>
+      </div>
+      <div class="card">
+        <label class="mt0">Mic &amp; level</label>
+        <button class="wb mt0" id="rkMic">Nyalakan mic</button>
+        <div class="rkm"><span>Masuk</span><div class="rkb"><i id="rkMi"></i></div><em id="rkMiD">-- dB</em></div>
+        <div class="rkm"><span>Keluar</span><div class="rkb"><i id="rkMo"></i></div><em id="rkMoD">-- dB</em></div>
+        <div class="rkc" id="rkClip">Volume aman</div>
+        <div class="hint" id="rkGate">Gerbang hening: –</div>
+        <div class="hint">Saat merekam, mic hidup dan mati sendiri. Tombol ini hanya untuk mencoba level suara; mic yang dinyalakan di sini mati sendiri setelah 2 menit tanpa merekam.</div>
+      </div>
+      <details class="card dtl"><summary><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg></span><span class="tt">Equalizer</span></summary>
+        <div class="eqb">
+          <div class="rks"><div class="rkt"><span>Bass</span><b id="rkE0V"></b></div><input type="range" id="rkE0" min="-12" max="12" step="1" value="0" aria-label="Bass"></div>
+          <div class="rks"><div class="rkt"><span>Tengah</span><b id="rkE1V"></b></div><input type="range" id="rkE1" min="-12" max="12" step="1" value="0" aria-label="Tengah"></div>
+          <div class="rks"><div class="rkt"><span>Cerah</span><b id="rkE2V"></b></div><input type="range" id="rkE2" min="-12" max="12" step="1" value="0" aria-label="Cerah"></div>
+        </div>
+        <button class="wb" id="rkReset">Reset EQ</button>
+      </details>
+      <details class="card dtl"><summary><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-mic"/></svg></span><span class="tt">Pengaturan mic</span></summary>
+        <button class="rksw" id="rkAgc" aria-pressed="true"><span id="rkAgcI">Penguat mic otomatis</span><i></i></button>
+        <button class="rksw" id="rkNs" aria-pressed="false"><span>Peredam noise bawaan HP</span><i></i></button>
+        <button class="rksw" id="rkMon" aria-pressed="false"><span>Dengar suaraku sendiri (pakai headset)</span><i></i></button>
+        <div class="hint">“Dengar suaraku” dimatikan secara default. Kalau dinyalakan tanpa headset, suara speaker masuk lagi ke mic dan berdenging.</div>
+      </details>
+      <details class="card dtl"><summary><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-timer"/></svg></span><span class="tt">Sinkron mic &amp; backing</span></summary>
+        <div class="rks"><div class="rkt"><span>Sinkron mic dengan backing</span><b id="rkSyV"></b></div><input type="range" id="rkSy" min="0" max="150" step="1" value="40" aria-label="Sinkron mic dengan backing"></div>
+        <div class="tg"><button id="rkSyA">Atur otomatis</button></div>
+        <div class="hint">Mic masuk sedikit terlambat dibanding backing. Angka ini menunda backing di hasil rekaman supaya sejajar dengan suaramu; yang kamu dengar langsung tidak berubah. Kalau vokal terdengar tertinggal di hasil rekaman, naikkan angkanya; kalau malah mendahului, turunkan. Otomatis = perkiraan dari latensi perangkat.</div>
+      </details>
     </div>
 
     <div class="pn" id="tLatih">
       <div id="lhub">
         <div class="lgrp">Program bertahap</div>
-        <div class="lgl">
+        <div class="lgl hero">
         <button class="lrow" data-tool-open="tlProg"><i><svg class="ico" aria-hidden="true"><use href="#i-cap"/></svg></i><span><b>Latihan hari ini</b><small id="pgsum">Level dan langkah sesi harian</small></span></button>
         </div>
         <div class="lgrp">Chord &amp; jari</div>
@@ -272,10 +419,8 @@
         <button class="lrow" data-tool-open="tlPenta"><i><svg class="ico" aria-hidden="true"><use href="#i-target"/></svg></i><span><b>Tangga nada pentatonik</b><small>5 posisi di fretboard, 12 nada dasar</small></span></button>
         <button class="lrow" data-tool-open="tlEar"><i><svg class="ico" aria-hidden="true"><use href="#i-ear"/></svg></i><span><b>Latihan telinga</b><small>Tebak jenis chord, chord dalam kunci, dan nada</small></span></button>
         </div>
-        <div class="lgrp">Alat bantu</div>
+        <div class="lgrp">Catatan</div>
         <div class="lgl">
-        <button class="lrow" data-tool-open="tlMetro"><i><svg class="ico" aria-hidden="true"><use href="#i-timer"/></svg></i><span><b>Metronom &amp; tap tempo</b><small>Klik ketukan murni; ketuk untuk cari tempo lagu</small></span></button>
-        <button class="lrow" data-tool-open="tlTuner"><i><svg class="ico" aria-hidden="true"><use href="#i-mic"/></svg></i><span><b>Penyetel gitar</b><small>Setel senar lewat mikrofon HP</small></span></button>
         <button class="lrow" data-tool-open="tlLog"><i><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg></i><span><b>Catatan latihan</b><small id="lgsm">Streak, menit per hari, dan catatan</small></span></button>
         </div>
       </div>
@@ -496,6 +641,10 @@
 <script src="js/telinga-catatan.js"></script>
 <script src="js/riff.js"></script>
 <script src="js/program.js"></script>
+<script src="js/rekam.js"></script>
+<script src="js/lirik.js"></script>
+<script src="js/dengar-chord.js"></script>
+<script src="js/layar-lirik.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

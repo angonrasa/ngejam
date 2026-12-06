@@ -1,29 +1,105 @@
-/* Teman Jamming · panel 4 tab (Lagu · Iringan · Mixer · Latih), mixer, progresi sendiri, Lagu-ku, instrumen. Skrip biasa (bukan module): dimuat berurutan dari teman-jamming.html, semua berbagi lingkup global yang sama. */
+/* js/panel.js Teman Jamming · panel 4 tab (Lagu · Iringan · Mixer · Latih), mixer, progresi sendiri, Progresi-ku, instrumen. Skrip biasa (bukan module): dimuat berurutan dari teman-jamming.html, semua berbagi lingkup global yang sama. */
+/* ---------- fader studio: pengganti <input type=range> ----------
+   Slider asli tetap ada (tersembunyi) supaya semua kode lama (.value, oninput, onchange) jalan apa adanya.
+   Yang bergerak hanya kalau TUASNYA dipegang; menggeser layar lewat jalur slider tidak mengubah nilai.
+   Ketuk dua kali pada tuas = kembali ke nilai awal. Keyboard: panah, PageUp/PageDown, Home/End. */
+(function(){
+  const VD=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+  function up(inp){
+    const vert=!!inp.closest('.mixer,.eqb');
+    const min=+inp.min,max=+inp.max,step=+inp.step||1,def=+inp.defaultValue;
+    const fd=document.createElement('div');fd.className='fdr'+(vert?' v':'');
+    fd.innerHTML='<div class="fslot"><span class="ffill"></span></div><div class="fscale">'+'<i></i>'.repeat(11)+'</div><button type="button" class="fcap" role="slider"></button>';
+    const cap=fd.querySelector('.fcap');
+    cap.setAttribute('aria-label',inp.getAttribute('aria-label')||'');
+    cap.setAttribute('aria-valuemin',min);cap.setAttribute('aria-valuemax',max);
+    if(vert)cap.setAttribute('aria-orientation','vertical');
+    inp.classList.add('fsrc');inp.tabIndex=-1;inp.setAttribute('aria-hidden','true');
+    inp.after(fd);
+    const val=()=>+VD.get.call(inp);
+    const frac=v=>max>min?(v-min)/(max-min):0;
+    function paint(){
+      const v=val(),f=frac(v),z=min<0?frac(0):0;
+      fd.style.setProperty('--f',f);
+      fd.style.setProperty('--a',Math.min(f,z));
+      fd.style.setProperty('--b',Math.max(f,z));
+      cap.setAttribute('aria-valuenow',v);
+    }
+    Object.defineProperty(inp,'value',{get(){return VD.get.call(inp)},set(v){VD.set.call(inp,v);paint()},configurable:true});
+    function put(v,fire){
+      v=Math.max(min,Math.min(max,Math.round((v-min)/step)*step+min));
+      if(v===val())return;
+      VD.set.call(inp,v);paint();
+      inp.dispatchEvent(new Event('input',{bubbles:true}));
+      if(fire)inp.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+    let d=null,moved=false,lastUp=0;
+    const len=()=>{const r=fd.getBoundingClientRect();return vert?r.height-cap.offsetHeight:r.width-cap.offsetWidth};
+    cap.addEventListener('pointerdown',e=>{
+      if(inp.disabled)return;
+      d={p:vert?e.clientY:e.clientX,f:frac(val()),id:e.pointerId};moved=false;
+      cap.setPointerCapture(e.pointerId);cap.classList.add('act');e.preventDefault();if(navigator.vibrate)navigator.vibrate(5);
+    });
+    cap.addEventListener('pointermove',e=>{
+      if(!d||e.pointerId!==d.id)return;
+      const dp=vert?-(e.clientY-d.p):e.clientX-d.p,L=len();
+      if(L<=0)return;
+      if(Math.abs(dp)>2)moved=true;
+      put(min+Math.max(0,Math.min(1,d.f+dp/L))*(max-min),false);
+    });
+    const end=()=>{
+      if(!d)return;d=null;cap.classList.remove('act');
+      if(moved){inp.dispatchEvent(new Event('change',{bubbles:true}));lastUp=0}
+      else{const n=Date.now();if(n-lastUp<320){put(def,true);if(navigator.vibrate)navigator.vibrate(12);lastUp=0}else lastUp=n}
+    };
+    cap.addEventListener('pointerup',end);cap.addEventListener('pointercancel',end);
+    cap.addEventListener('keydown',e=>{
+      const k=e.key,s=({ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1,PageUp:10,PageDown:-10})[k];
+      if(s){put(val()+s*step,true);e.preventDefault()}
+      else if(k==='Home'){put(min,true);e.preventDefault()}
+      else if(k==='End'){put(max,true);e.preventDefault()}
+    });
+    paint();
+  }
+  document.querySelectorAll('input[type=range]').forEach(up);
+})();
+
 /* ---------- panel pengaturan (tersembunyi sampai dibutuhkan) ---------- */
 const sheet=$('sheet'),back=$('back');
+let toolFrom='';
 function stopTools(){tunerStop();mtStop();fgStop();psStop();hpStop();brStop()}
 function showTool(id){
   stopTools();logPaint();
   document.querySelectorAll('#tLatih .tool').forEach(t=>t.hidden=t.id!==id);
   $('lhub').hidden=!!id;
+  const r=id&&document.querySelector('[data-tool-open="'+id+'"] b');
+  $('shT').textContent=r?r.textContent:'Latihan';
+  document.querySelectorAll('.tbk').forEach(b=>{b.lastChild.textContent=toolFrom==='tAlat'?'Alat':'Semua latihan'});
   $('shb').scrollTop=0;
 }
 function showTab(id){
   if(id!=='tLatih')stopTools();
-  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===id));
+  $('shT').textContent=({tLagu:'Lagu',tIring:'Iringan',tMix:'Mixer',tRekam:'Rekam',tLatih:'Latihan',tAlat:'Alat',tLirik:'Lagu & lirik'})[id]||'Menu';
   document.querySelectorAll('.pn').forEach(p=>p.classList.toggle('on',p.id===id));
   $('shb').scrollTop=0;
 }
 function openSheet(tab,tool){tab=tab||'tLagu';showTab(tab);if(tab==='tLatih')showTool(tool||'');sheet.classList.add('open');back.classList.add('open');sheet.setAttribute('aria-hidden','false')}
-function closeSheet(){stopTools();sheet.classList.remove('open');back.classList.remove('open');sheet.setAttribute('aria-hidden','true')}
+function closeSheet(){toolFrom='';stopTools();sheet.classList.remove('open');back.classList.remove('open');sheet.setAttribute('aria-hidden','true')}
 $('oSet').onclick=()=>openSheet('tLagu');
-document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{openSheet(b.dataset.open,b.dataset.tool);if(b.dataset.sub){const d=$(b.dataset.sub);d.open=true;d.scrollIntoView({block:'start'})}});
+document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{toolFrom=b.dataset.from||'';openSheet(b.dataset.open,b.dataset.tool);if(b.dataset.sub){const d=$(b.dataset.sub);d.open=true;d.scrollIntoView({block:'start'})}});
 document.querySelectorAll('[data-tool-open]').forEach(b=>b.onclick=()=>showTool(b.dataset.toolOpen));
-document.querySelectorAll('.tbk').forEach(b=>b.onclick=()=>showTool(''));
+document.querySelectorAll('.tbk').forEach(b=>b.onclick=()=>{if(toolFrom==='tAlat'){stopTools();showTab('tAlat')}else showTool('')});
 $('oStrum').onclick=()=>openSheet('tIring');
 $('shx').onclick=closeSheet;
 back.onclick=closeSheet;
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{showTab(b.dataset.t);if(b.dataset.t==='tLatih')showTool('')});
+/* tarik header ke bawah untuk menutup (seperti sheet iOS) */
+(function(){
+  const h=document.querySelector('.shh');let y0=null,dy=0;
+  h.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;y0=e.clientY;dy=0;h.setPointerCapture(e.pointerId);sheet.style.transition='none'});
+  h.addEventListener('pointermove',e=>{if(y0==null)return;dy=Math.max(0,e.clientY-y0);sheet.style.transform='translateY('+dy+'px)'});
+  const end=()=>{if(y0==null)return;y0=null;sheet.style.transition='';sheet.style.transform='';if(dy>90)closeSheet();dy=0};
+  h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end);
+})();
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 let tT;
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('on'),2600)}
@@ -48,7 +124,7 @@ $('fil').onclick=()=>{fillOn=!fillOn;paintMix();saveMix()};
 $('cin').onclick=()=>{countOn=!countOn;paintMix();saveMix()};
 paintMix();
 
-/* ---------- progresi sendiri + lagu-ku ---------- */
+/* ---------- progresi sendiri + progresi-ku (disimpan di localStorage tj-songs) ---------- */
 const MAXSEQ=8,ROM=['I','ii','iii','IV','V','vi','vii°'];
 const BORROW=[[10,'','♭VII'],[8,'','♭VI'],[3,'','♭III'],[0,'m','i'],[5,'m','iv'],[1,'','♭II']];
 const seq=[],CUSTOM=PROGS.length,SK='tj-songs';
@@ -75,7 +151,7 @@ function syncToggles(){
 }
 function renderSongs(){
   $('songsum').textContent=songs.length+' tersimpan';
-  $('songs').innerHTML=songs.length?songs.map((s,i)=>`<div class="song"><div class="i"><b>${esc(s.name)}</b><span>${s.seq.map(d=>chord(d,s.key).name).join(' ')} · ${GEN[s.genre]?GEN[s.genre].n:'Pop'} · ${s.bpm} BPM${s.capo>0?' · Capo '+(s.capo|0):''}</span></div><button class="o" data-o="${i}">Buka</button><button data-x="${i}">Hapus</button></div>`).join(''):'<div class="empty">Belum ada lagu tersimpan. Buka “Susun progresi sendiri” di atas, lalu simpan.</div>';
+  $('songs').innerHTML=songs.length?songs.map((s,i)=>`<div class="song"><div class="i"><b>${esc(s.name)}</b><span>${s.seq.map(d=>chord(d,s.key).name).join(' ')} · ${GEN[s.genre]?GEN[s.genre].n:'Pop'} · ${s.bpm} BPM${s.capo>0?' · Capo '+(s.capo|0):''}</span></div><button class="o" data-o="${i}">Buka</button><button data-x="${i}">Hapus</button></div>`).join(''):'<div class="empty">Belum ada progresi tersimpan. Buka “Susun progresi sendiri” di atas, lalu simpan. Untuk lagu dengan lirik, pakai Alat → Lagu & lirik.</div>';
 }
 function openSong(i){
   const s=songs[i];if(!s)return;
@@ -97,7 +173,7 @@ $('fromP').onclick=()=>{
 };
 $('save').onclick=()=>{
   if(!seq.length){hint('Tambah chord dulu sebelum menyimpan.');return}
-  const name=$('sname').value.trim()||('Lagu '+(songs.length+1));
+  const name=$('sname').value.trim()||('Progresi '+(songs.length+1));
   const item={name,key:+keyEl.value,genre:genEl.value,bpm,barsPer,pad:padOn,capo,seq:seq.map(cp)};
   const j=songs.findIndex(s=>s.name===name);
   if(j>=0)songs[j]=item;else songs.unshift(item);
@@ -203,4 +279,125 @@ $('tune').oninput=e=>{tune=+e.target.value;paintTune();saveInst()};
     b.onclick=()=>openPick(sel,b);
     sync();
   });
+})();
+
+/* ---------- tombol "X: nyala/mati" -> saklar gaya iOS (teks tetap ditulis kode lama) ---------- */
+(function(){
+  const R=/^(.*): (nyala|mati|tampil|disembunyikan)$/;
+  function draw(el){
+    const m=R.exec(el.textContent.trim());if(!m)return;
+    const on=m[2]==='nyala'||m[2]==='tampil',sp=document.createElement('span');
+    sp.textContent=m[1];el.replaceChildren(sp,document.createElement('i'));
+    el.classList.add('rksw');el.classList.toggle('on',on);el.setAttribute('aria-pressed',on);
+    if(el.parentElement.classList.contains('tg'))el.parentElement.classList.add('tgs');
+  }
+  const mo=new MutationObserver(ms=>{const s=new Set();ms.forEach(m=>{const b=m.target.nodeType===1?m.target:m.target.parentElement;const e=b&&b.closest('button');if(e)s.add(e)});s.forEach(draw)});
+  document.querySelectorAll('#sheet button').forEach(b=>{
+    if(!R.test(b.textContent.trim()))return;
+    draw(b);mo.observe(b,{childList:true,characterData:true,subtree:true});
+  });
+})();
+
+/* ---------- penjelasan panjang disembunyikan di balik tombol "Penjelasan" ---------- */
+document.querySelectorAll('#sheet .hint:not([id]):not(.hp)').forEach(h=>{
+  if(h.closest('details')||h.textContent.length<90)return;
+  h.classList.add('hl');
+  const b=document.createElement('button');b.type='button';b.className='qm';b.setAttribute('aria-expanded','false');
+  b.innerHTML='<span class="qq">?</span>Penjelasan';
+  b.onclick=()=>b.setAttribute('aria-expanded',h.classList.toggle('show'));
+  h.before(b);
+});
+
+/* ---------- tombol Rekam di beranda: rekam itu aksi, bukan tempat ---------- */
+(function(){
+  const b=$('hRec'),t=$('hRecT'),rk=$('rkRec'),tm=$('rkTime'),bd=$('rkbadge'),out=$('rkOut');
+  const paint=()=>{
+    const rec=rk.classList.contains('rec'),cnt=/Hitungan/.test(bd.textContent);
+    b.classList.toggle('rec',rec);
+    t.textContent=rec?'Berhenti '+tm.textContent:cnt?'Menghitung…':'Rekam';
+  };
+  b.onclick=()=>{if(rk.classList.contains('rec'))rk.click();else $('rkGo').click()};
+  const mic=$('rkMic');
+  new MutationObserver(()=>b.classList.toggle('mic',mic.classList.contains('on'))).observe(mic,{attributes:true,attributeFilter:['class']});
+  const o=new MutationObserver(paint);
+  o.observe(rk,{attributes:true,attributeFilter:['class']});
+  o.observe(tm,{childList:true,characterData:true,subtree:true});
+  o.observe(bd,{childList:true,characterData:true,subtree:true});
+  /* hasil rekaman siap -> langsung buka supaya bisa didengar */
+  new MutationObserver(()=>{if(!out.hidden){openSheet('tRekam');setTimeout(()=>out.scrollIntoView({block:'start'}),60)}}).observe(out,{attributes:true,attributeFilter:['hidden']});
+  paint();
+})();
+
+/* ---------- pemilih Gaya (genre) di tab Iringan ---------- */
+(function(){
+  const box=$('gaya'),grp={};
+  Object.keys(GEN).forEach(k=>{const g=GEN[k].grp||'Umum';(grp[g]=grp[g]||[]).push(k)});
+  box.innerHTML=Object.keys(grp).map((g,i)=>{
+    const items=grp[g].map(k=>`<button type="button" data-g="${k}">${esc(GEN[k].n)}<small>${GEN[k].bpm} BPM</small></button>`).join('');
+    return i===0?`<div class="pre">${items}</div>`:`<details class="adv gg"><summary>${esc(g)}</summary><div class="pre">${items}</div></details>`;
+  }).join('');
+  function sync(){
+    box.querySelectorAll('[data-g]').forEach(b=>b.classList.toggle('on',b.dataset.g===genEl.value));
+    box.querySelectorAll('details').forEach(d=>{if(d.querySelector('.on'))d.open=true});
+  }
+  box.onclick=e=>{
+    const b=e.target.closest('[data-g]');if(!b)return;
+    genEl.value=b.dataset.g;genEl.onchange();sync();
+    const G=GEN[b.dataset.g];
+    toast(G.n+' · '+G.bpm+' BPM'+(G.def?' · kunci & progresi ikut menyesuaikan':''));
+  };
+  const st=showTab;
+  showTab=function(id){st(id);if(id==='tIring')sync()};
+  sync();
+})();
+
+
+/* ---------- mode Rekam | Jamming + pil Iringan di mode Rekam ---------- */
+(function(){
+  const K='tj-mode',seg=document.querySelectorAll('.seg [data-m]');
+  const set=m=>{
+    if(m!=='rekam'&&m!=='jam')m='rekam';
+    document.body.dataset.mode=m;
+    seg.forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+    try{localStorage.setItem(K,m)}catch(e){}
+  };
+  seg.forEach(b=>b.onclick=()=>{
+    if(b.dataset.m===document.body.dataset.mode)return;
+    /* mode dikunci selama merekam atau hitungan mundur, supaya layar lirik & tombol berhenti tidak hilang di tengah rekaman */
+    if(typeof rkBusy==='function'&&rkBusy()){toast('Hentikan rekaman dulu untuk pindah mode');return}
+    if(b.dataset.m==='rekam'&&typeof playing!=='undefined'&&playing)stop();
+    set(b.dataset.m);
+  });
+  let m='rekam';try{m=localStorage.getItem(K)||'rekam'}catch(e){}
+  set(m);
+  const bk=$('rkBk'),bp=$('bkp'),bt=$('bkpT');
+  const sync=()=>{const on=bk.getAttribute('aria-pressed')==='true';bp.setAttribute('aria-pressed',on);bt.textContent='Iringan: '+(on?'hidup':'mati');document.body.classList.toggle('bk-on',on)};
+  bp.onclick=()=>{bk.click();setTimeout(()=>toast(bt.textContent),0)};
+  new MutationObserver(sync).observe(bk,{attributes:true,attributeFilter:['aria-pressed']});
+  sync();
+})();
+
+/* ---------- tema warna (Alat): simpan di localStorage 'tj-accent'; index.html membacanya lebih awal supaya tidak berkedip ---------- */
+(function(){
+  const box=$('swa');if(!box)return;
+  const K='tj-accent',btns=box.querySelectorAll('[data-a]'),nm=$('swn');
+  const cur=()=>document.documentElement.dataset.accent||'tosca';
+  const paint=()=>{btns.forEach(b=>{const on=b.dataset.a===cur();b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});const b=box.querySelector('.on');if(nm&&b)nm.textContent='Tema sekarang: '+b.getAttribute('aria-label')};
+  box.onclick=e=>{
+    const b=e.target.closest('[data-a]');if(!b)return;
+    document.documentElement.dataset.accent=b.dataset.a;
+    try{localStorage.setItem(K,b.dataset.a)}catch(x){}
+    paint();
+  };
+  paint();
+})();
+
+/* ---------- tempo dari mode Rekam: memakai setBpm yang sama dengan tombol − + di Jamming (satu tempo untuk keduanya) ---------- */
+(function(){
+  const v=$('lyTv'),src=$('bpmv');if(!v||!src)return;
+  const show=()=>{v.textContent=src.textContent};
+  const step=d=>{if(typeof setBpm!=='function'||typeof bpm==='undefined')return;setBpm(Math.max(50,Math.min(180,bpm+d)));show()};
+  [['lyT5m',-5],['lyT1m',-1],['lyT1p',1],['lyT5p',5]].forEach(([id,d])=>{$(id).onclick=()=>step(d)});
+  new MutationObserver(show).observe(src,{childList:true,characterData:true,subtree:true});
+  show();
 })();

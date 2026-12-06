@@ -1,4 +1,4 @@
-/* Teman Jamming · program latihan bertahap: 5 level, sesi harian ±25 menit, syarat naik level. Skrip biasa (bukan module): dimuat berurutan dari teman-jamming.html, semua berbagi lingkup global yang sama. */
+/* js/program.js Teman Jamming · program latihan bertahap: 5 level, sesi harian ±25 menit, syarat naik level. Skrip biasa (bukan module): dimuat berurutan dari teman-jamming.html, semua berbagi lingkup global yang sama. */
 /* Selesai-tidaknya langkah dihitung dari menit latihan yang sudah dicatat 'tj-log' (alat yang sama: jam, barre, jari, penta, teknik, telinga),
    dibandingkan dengan menit saat langkah dimulai. Langkah tanpa alat (setem, lagu) dicentang manual. Kemajuan disimpan di localStorage 'tj-prog'. */
 const PGK='tj-prog';
@@ -182,10 +182,10 @@ function pgPaint(){
   const all=L.up.length>0&&L.up.every((_,i)=>ck[i]);
   const up=L.up.map((x,i)=>`<button class="pgck" data-a="ck" data-i="${i}"><span class="cb${ck[i]?' on':''}">${ck[i]?'✓':''}</span><span>${esc(x)}</span></button>`).join('');
   $('pgbody').innerHTML=
-    `<div class="card"><label class="mt0">Level latihan</label><div class="pgl">${lv}</div>`
-    +`<div class="hint"><b>${esc(L.n)}</b> · ${esc(L.s)}</div><div class="hint">${esc(L.who)} Level tidak terkunci, boleh pindah kapan saja.</div></div>`
-    +`<div class="card"><label class="mt0">Sesi hari ini · ±${tot} menit</label>${steps}`
+    `<div class="card"><label class="mt0">Sesi hari ini · ±${tot} menit</label>${steps}`
     +`<div class="hint">Langkah selesai otomatis saat menitnya terpenuhi (dihitung dari catatan latihan). Variasinya berganti tiap sesi selesai.</div></div>`
+    +`<div class="card"><label class="mt0">Ganti level</label><div class="pgl">${lv}</div>`
+    +`<div class="hint"><b>${esc(L.n)}</b> · ${esc(L.s)}</div><div class="hint">${esc(L.who)} Level tidak terkunci, boleh pindah kapan saja.</div></div>`
     +(L.up.length
       ?`<div class="card"><label class="mt0">Siap naik level?</label>${up}<button class="wb" data-a="up"${all?'':' disabled'}>Naik ke Level ${pg.lv+1}</button>`
         +`<div class="hint">Centang hanya yang benar-benar bisa, dites sendiri (rekam kalau perlu). Jangan centang karena ingin cepat naik.</div></div>`
