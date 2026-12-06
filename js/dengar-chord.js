@@ -55,102 +55,70 @@ function chromaFrom(db,sr,fft){
 
 /* inti pengikut: frame demi frame -> target posisi gulir (angka baris) atau null.
    fr = {chroma, rms, now(ms), st:{run,P,sound:[ [nama chord yang BERBUNYI per baris] ]}}
-   ACUAN UTAMA = chord yang terdeteksi TERAKHIR di lirik (anchor, nomor urut chord di seluruh lagu), bukan posisi gulir.
-   Chord yang terdengar dicari hanya di dekat anchor (3 mundur, 8 maju), dipilih yang paling dekat dengan maju diutamakan. Jadi walau chord yang terdengar benar,
-   kalau letaknya bukan urutan berikutnya (nama chord sama muncul di baris lain), tidak ada loncatan jauh. Posisi gulir cuma dipakai kalau belum ada anchor. */
+   BERURUTAN: tanda ada di satu chord (anchor = nomor urut chord di seluruh lagu) dan hanya boleh maju ke chord BERIKUTNYA. Tidak pernah mundur.
+   Satu-satunya pengecualian: satu chord terlewat, dan butuh bukti lebih kuat (±0,8 dtk). Tidak ada lompat otomatis ke bagian lain: pakai penanda ulang di lirik atau ketuk barisnya.
+   Posisi gulir hanya dipakai untuk menentukan titik awal, dan setelah gulir dipindah (ketuk baris, penanda ulang). */
 function core(){
-  const BACK=3,FWD=8,NEAR=8,PW=0,PCAP=2;
-  let last='',run=0,cd=0,hv=null,mlast='',mrun=0,mmiss=0,anchor=-1,hist=[],gl='',grun=0,gmiss=0,rcd=0,reloc=null,cs=null,ent=[],runs=[],uq=[],nopick=0;
-  const miss=()=>{if(++mmiss>2){mlast='';mrun=0}};
-  const gmissF=()=>{if(++gmiss>2){gl='';grun=0}};
-  /* peta seluruh chord lagu: ent[f] = chord ke-f (urut dari atas), runs = deret chord berbeda berurutan (untuk pencocokan urutan), uq = chord unik */
+  const JUMP=1.5,LOST=50; /* JUMP: gulir berpindah sejauh ini dalam satu frame = dipindah dari luar. LOST: ±6 dtk tidak ada yang cocok = cari titik awal lagi */
+  let cs=null,ent=[],anchor=-1,lastP=null,pend=-1,prun=0,nopick=0,hv=null,cd=0;
+  const forget=()=>{anchor=-1;pend=-1;prun=0;nopick=0};
+  /* peta seluruh chord lagu: ent[f] = chord ke-f (urut dari atas) */
   function prep(snd){
     if(cs===snd)return;
-    cs=snd;ent=[];uq=[];runs=[];anchor=-1;hist=[];gl='';grun=0;const seen={};
+    cs=snd;ent=[];forget();
     snd.forEach((L,i)=>L.forEach((c,k)=>{
-      const q=parse(c),cn=L.length,e={f:ent.length,i,k,cn,key:q?q.key:null,q,pos:i+k/cn,end:i+(k+1)/cn};
-      ent.push(e);if(!q)return;
-      if(!seen[q.key]){seen[q.key]=1;uq.push(q)}
-      const r=runs[runs.length-1];
-      if(r&&r.key===q.key&&r.es[r.es.length-1].f===e.f-1)r.es.push(e);else runs.push({key:q.key,es:[e]});
+      const q=parse(c),cn=L.length;if(!q)return;
+      const e={f:ent.length,i,k,cn,key:q.key,q,pos:i+k/cn,end:i+(k+1)/cn};
+      ent.push(e);
     }));
   }
-  /* anchor masih dipakai selama letaknya tidak jauh dari posisi gulir (kalau gulir dipindah manual atau lompat penanda, anchor dilepas) */
-  const anchorOk=st=>anchor>=0&&anchor<ent.length&&Math.abs(ent[anchor].i+.5-st.P)<=3.5;
-  /* kandidat chord untuk satu nama: dekat anchor kalau ada, kalau tidak sekitar posisi gulir */
-  function near(st,pred){
-    const out=[];
-    if(anchorOk(st)){for(let f=Math.max(0,anchor-BACK);f<=Math.min(ent.length-1,anchor+FWD);f++)if(ent[f].key&&pred(ent[f]))out.push(ent[f])}
-    else{const lo=Math.floor(st.P-1.3),hi=Math.ceil(st.P+2.5);ent.forEach(e=>{if(e.key&&e.i>=lo&&e.i<=hi&&pred(e))out.push(e)})}
-    return out;
-  }
-  /* pilih satu kandidat: dengan anchor = paling dekat dari anchor (maju diutamakan), tanpa anchor = paling dekat dari posisi gulir. need = jumlah frame bukti yang diperlukan */
-  function choose(st,cand,mr){
-    if(!cand.length)return null;
-    const P=st.P,dist=c=>P<c.pos?c.pos-P:P>=c.end?P-c.end:0;
-    let pick=null,need=2;
-    if(anchorOk(st)){
-      /* biaya = jarak urutan dari anchor (maju lebih murah) + sedikit jarak ke posisi gulir. Suku kedua hanya memutus seri antar chord senama yang SAMA-SAMA di dekat anchor
-         (mis. chord yang masih ditahan vs chord senama 4 posisi di depannya, kalau chord di antaranya tidak terdengar); jangkauannya tetap dibatasi jendela anchor */
-      cand.forEach(c=>{c.dl=c.f-anchor;c.sc=(c.dl>=0?c.dl:-c.dl*2+1)+PW*2*Math.min(dist(c),PCAP)});
-      cand.forEach(c=>{if(!pick||c.sc<pick.sc)pick=c});
-      const dl=pick.dl;need=dl===0||dl===1?2:(dl>=2&&dl<=3?3:4);
-    }else cand.forEach(c=>{if(!pick||dist(c)<dist(pick))pick=c});
-    return mr>=need?pick:null;
-  }
-  /* PINDAH BAGIAN (lagu kembali ke reff, dll): dicatat URUTAN 4 chord berbeda yang terdengar stabil, dicocokkan dengan SELURUH lagu. Lompat hanya kalau urutan itu TIDAK ada
-     di dekat anchor (8 chord) tapi ada di tempat lain; yang dipilih yang paling dekat dari anchor. Lagu dengan progresi berulang tidak pernah memicu lompat jauh. */
-  function tryReloc(st,now){
-    const M=4;if(grun<3||hist.length<M||now<rcd||runs.length<M)return;
-    const H=hist.slice(-M),useA=anchorOk(st),P=st.P;let best=null,close=false;
-    for(let j=0;j+M<=runs.length;j++){
-      let ok=true;for(let t=0;t<M;t++)if(runs[j+t].key!==H[t]){ok=false;break}
-      if(!ok)continue;
-      runs[j+M-1].es.forEach(e=>{
-        const d=useA?Math.abs(e.f-anchor):Math.abs(e.pos-P);
-        if(useA?d<=NEAR:d<=2.5)close=true;else if(!best||d<best.d)best={d,e};
-      });
-    }
-    if(close||!best)return;
-    reloc=best.e.pos+.15/best.e.cn;rcd=now+4000;hist=[H[M-1]];anchor=-1;mlast='';mrun=0;
-  }
+  /* chord berikutnya yang BUNYINYA beda dari chord ke-f */
+  const after=f=>{for(let j=f+1;j<ent.length;j++)if(ent[j].key!==ent[f].key)return j;return -1};
+  /* bukti berturut-turut untuk satu calon tujuan */
+  function vote(f,need){if(f===pend)prun++;else{pend=f;prun=1}return prun>=need}
   return{
     feed(fr){
-      const st=fr.st;hv=null;reloc=null;
-      if(!st||!st.run||!st.sound||!st.sound.length){last='';run=0;mlast='';mrun=0;mmiss=0;anchor=-1;hist=[];gl='';grun=0;gmiss=0;return null}
-      if(!fr.chroma||!(fr.rms>.005)){last='';run=0;miss();gmissF();return null}
+      const st=fr.st;hv=null;
+      if(!st||!st.run||!st.sound||!st.sound.length){forget();lastP=null;return null}
       prep(st.sound);
-      if(anchor>=0&&!anchorOk(st))anchor=-1;
-      /* chord pembanding: yang ada di dekat anchor (atau posisi gulir) */
-      const seen={},list=[];
-      near(st,()=>true).forEach(e=>{if(!seen[e.key]){seen[e.key]=1;list.push(e.q)}});
-      let b=null;list.forEach(q=>{const s=cos(fr.chroma,q.vec);if(!b||s>b.s)b={q,s}});
+      if(lastP!=null&&Math.abs(st.P-lastP)>JUMP)forget();
+      lastP=st.P;
+      if(!fr.chroma||!(fr.rms>.005)){pend=-1;prun=0;return null}
+      if(!ent.length)return null;
+      /* chord senama berturut-turut tidak bisa dibedakan dari bunyi: yang ini ikut gulir */
+      while(anchor>=0&&anchor+1<ent.length&&ent[anchor+1].key===ent[anchor].key&&st.P>=ent[anchor+1].pos)anchor++;
       let all=0;TRI.forEach(v=>{const s=cos(fr.chroma,v);if(s>all)all=s});
-      let gb=null;uq.forEach(q=>{const s=cos(fr.chroma,q.vec);if(!gb||s>gb.s)gb={q,s}});
-      if(gb&&gb.s>=.66&&gb.s>=all*.9){
-        if(gb.q.key===gl)grun++;else{gl=gb.q.key;grun=1}gmiss=0;
-        if(grun===3&&hist[hist.length-1]!==gl){hist.push(gl);if(hist.length>6)hist.shift()}
-      }else gmissF();
-      tryReloc(st,fr.now);
-      /* jalur penanda (tampilan) lebih longgar dari jalur geser gulir: 2 frame cocok, ambang lebih rendah, 2 frame meleset berturut-turut tidak mengulang hitungan */
-      const mok=b&&b.s>=.62&&b.s>=all*.88;
-      if(mok){if(b.q.key===mlast)mrun++;else{mlast=b.q.key;mrun=1}mmiss=0}else miss();
-      let pick=null;
-      if(mrun>=2&&mlast){pick=choose(st,near(st,e=>e.key===mlast),mrun);if(pick){anchor=pick.f;hv={i:pick.i,k:pick.k}}}
-      /* anchor tersangkut (±1,8 dtk tidak ada chord yang cocok di dekatnya): lepas, kembali memakai posisi gulir supaya bisa pulih */
-      if(pick)nopick=0;else if(++nopick>=15){nopick=0;anchor=-1}
-      /* jalur geser gulir: ketat (ambang tinggi, 3 frame), dan targetnya CHORD YANG SAMA dengan yang ditandai, jadi tidak pernah ke chord lain yang kebetulan senama */
-      if(!b||b.s<.72||b.s<all*.93){last='';run=0;return null}
-      if(b.q.key===last)run++;else{last=b.q.key;run=1}
-      if(run<3||fr.now<cd||!pick)return null;
-      const P=st.P,d=P<pick.pos?pick.pos-P:P>=pick.end?P-pick.end:0;
+      const sc=q=>cos(fr.chroma,q.vec),ok=s=>s>=.62&&s>=all*.88;
+      let s=0; /* skor chord yang ditandai pada frame ini */
+      if(anchor<0){
+        /* titik awal: chord yang cocok, paling dekat dengan posisi gulir */
+        const P=st.P,dist=e=>P<e.pos?e.pos-P:P>=e.end?P-e.end:0;
+        let b=null;
+        ent.forEach(e=>{if(e.i<Math.floor(P-1)||e.i>P+2)return;const v=sc(e.q);if(!ok(v))return;
+          if(!b||v>b.v+.03||(v>b.v-.03&&dist(e)<dist(b.e)))b={e,v}});
+        if(!b){pend=-1;prun=0;return null}
+        if(!vote(b.e.f,3))return null;
+        anchor=b.e.f;pend=-1;prun=0;s=b.v;
+      }else{
+        const cur=ent[anchor],n1=after(anchor),n2=n1<0?-1:after(n1);
+        const s0=sc(cur.q),s1=n1<0?0:sc(ent[n1].q),s2=n2<0||ent[n2].key===cur.key?0:sc(ent[n2].q);
+        s=s0;
+        if(ok(s1)&&s1>s0+.04&&s1>=s2-.05){if(vote(n1,3)){anchor=n1;s=s1;pend=-1;prun=0}}
+        else if(s2>=.72&&s2>=all*.93&&s2>Math.max(s0,s1)+.1){if(vote(n2,7)){anchor=n2;s=s2;pend=-1;prun=0}}
+        else{pend=-1;prun=0}
+      }
+      if(!ok(s)){if(++nopick>=LOST)forget();return null}
+      nopick=0;
+      const e=ent[anchor];hv={i:e.i,k:e.k};
+      /* geser gulir ke chord yang sama dengan yang ditandai */
+      if(s<.72||s<all*.93||fr.now<cd)return null;
+      const P=st.P,d=P<e.pos?e.pos-P:P>=e.end?P-e.end:0;
       if(d<=.12)return null;
       cd=fr.now+1500;
-      return pick.pos+.15/pick.cn;
+      return e.pos+.15/e.cn;
     },
     heard(){return hv},
-    relocated(){return reloc},
-    reset(){last='';run=0;cd=0;hv=null;mlast='';mrun=0;mmiss=0;anchor=-1;hist=[];gl='';grun=0;gmiss=0;rcd=0;reloc=null;cs=null;nopick=0}
+    reset(){forget();lastP=null;hv=null;cd=0;cs=null}
   };
 }
 
@@ -179,8 +147,7 @@ function tick(){
   an.getFloatFrequencyData(db);an.getFloatTimeDomainData(td);
   let s=0;for(let i=0;i<td.length;i++)s+=td[i]*td[i];
   const t=C.feed({chroma:chromaFrom(db,mic.ctx.sampleRate,an.fftSize),rms:Math.sqrt(s/td.length),now:performance.now(),st});
-  const rl=C.relocated();
-  if(rl!=null&&L.jump)L.jump(rl);else if(t!=null)L.nudge(t);
+  if(t!=null)L.nudge(t);
   const h=C.heard();if(h&&L.heard)L.heard(h.i,h.k);
 }
 window.addEventListener('rk-mic',e=>{const d=e.detail||{};mic=d.on&&d.ctx&&d.src?{ctx:d.ctx,src:d.src}:null;sync()});
