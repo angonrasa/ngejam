@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rekam Sampel Gitar</title>
+<style>
+:root{--bg:#f6f1e9;--card:#fff;--tx:#241c15;--mut:#7a6e62;--ac:#d9622b;--ac2:#f3d9c8;--bd:#e4d9cb;--ok:#3a9d4f;--wn:#b9780f;--bad:#c4412b;box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root{--bg:#17120e;--card:#241d17;--tx:#f3ebe0;--mut:#a09384;--ac:#f08a4b;--ac2:#4a2e1d;--bd:#3a2f26;--ok:#5cc274;--wn:#e0a93a;--bad:#ef7a64}}
+*{box-sizing:border-box}
+body{margin:0 auto;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:480px;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(28px + env(safe-area-inset-bottom,0px))}
+h1{font-size:18px;margin:0;letter-spacing:.3px}
+button,select{font:inherit;color:var(--tx)}
+[hidden]{display:none!important}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 14px}
+.pg{font-weight:700;font-size:14px;padding:6px 12px;border-radius:999px;border:1px solid var(--bd);background:var(--card)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:12px}
+.card>label,.lb{display:block;font-size:12px;color:var(--mut);margin:0 0 6px}
+.hint{font-size:12px;color:var(--mut);margin-top:8px;line-height:1.45}
+.dtl>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:700}
+.dtl>summary::-webkit-details-marker{display:none}
+.dtl>summary::after{content:"›";margin-left:auto;font-size:22px;color:var(--mut);transition:transform .15s}
+.dtl[open]>summary::after{transform:rotate(90deg)}
+.dtl[open]>summary{margin-bottom:12px}
+.dtl ol{margin:0;padding-left:20px;font-size:14px;line-height:1.55}
+.dtl li{margin-bottom:8px}
+.dtl li b{color:var(--ac)}
+.wb{width:100%;margin-top:10px;padding:12px;border-radius:10px;border:1px solid var(--ac);background:var(--ac2);font-weight:700}
+.wb:disabled,.tg button:disabled{opacity:.45}
+.wb.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.tg{display:flex;gap:8px;margin-top:10px}
+.tg button{flex:1;padding:11px 8px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);font-weight:600}
+.tg button.on{background:var(--ac2);border-color:var(--ac)}
+.meter{position:relative;height:16px;border-radius:8px;background:var(--bg);border:1px solid var(--bd);overflow:hidden;background-image:linear-gradient(90deg,transparent 60%,var(--ac2) 60%,var(--ac2) 90%,transparent 90%)}
+.meter i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--ok);border-radius:8px}
+.meter i.md{background:var(--wn)}
+.meter i.hi{background:var(--bad)}
+.mrow{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-top:4px}
+.nn{font-size:64px;font-weight:800;text-align:center;line-height:1;color:var(--ac);margin-top:14px}
+.ni{text-align:center;font-size:16px;font-weight:700;margin-top:8px}
+.ns{text-align:center;font-size:12px;color:var(--mut);margin-top:4px;min-height:16px}
+.cd{text-align:center;font-size:40px;font-weight:800;min-height:50px;margin-top:10px;color:var(--tx)}
+.cd.go{color:var(--ac)}
+.cs{text-align:center;font-size:12px;color:var(--mut);min-height:16px}
+.rb{height:6px;border-radius:3px;background:var(--bg);border:1px solid var(--bd);margin-top:8px;overflow:hidden}
+.rb i{display:block;height:100%;width:0;background:var(--ac)}
+canvas{display:block;width:100%;height:84px;margin-top:12px;border-radius:10px;background:var(--bg);border:1px solid var(--bd)}
+.vd{margin-top:10px}
+.vi{font-size:13px;line-height:1.45;padding:4px 0}
+.vi.ok{color:var(--ok)}.vi.warn{color:var(--wn)}.vi.bad{color:var(--bad)}
+#rec{width:100%;padding:16px;border:0;border-radius:14px;background:var(--ac);color:#fff;font-size:18px;font-weight:800;margin-top:12px}
+#rec.run{background:var(--tx);color:var(--bg)}
+#rec:disabled{opacity:.5}
+.chs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.ch{position:relative;padding:8px 2px 6px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);text-align:center;line-height:1.2}
+.ch b{display:block;font-size:15px}
+.ch small{display:block;font-size:10px;color:var(--mut)}
+.ch i{position:absolute;top:3px;right:6px;font-style:normal;font-size:11px;font-weight:800}
+.ch.cur{outline:2px solid var(--ac)}
+.ch.ok i{color:var(--ok)}.ch.warn i{color:var(--wn)}.ch.bad i{color:var(--bad)}
+.ch.ok{border-color:var(--ok)}.ch.bad{border-color:var(--bad)}
+select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--bd);background:var(--bg)}
+pre{margin:8px 0;padding:10px;border-radius:10px;background:var(--bg);border:1px solid var(--bd);font-size:12px;line-height:1.5;overflow-x:auto;white-space:pre}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+.adv{margin-top:12px;font-size:12px}
+.adv summary{cursor:pointer;list-style:none;display:inline-block;padding:5px 12px;border-radius:999px;border:1px solid var(--bd);color:var(--mut)}
+.adv summary::-webkit-details-marker{display:none}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;max-width:90%;text-align:center}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>🎙 Rekam Sampel Gitar</h1>
+  <div class="pg" id="prog">0 / 14</div>
+</header>
+
+<details class="card dtl" id="prep" open>
+  <summary>Persiapan (baca dulu)</summary>
+  <ol>
+    <li><b>Setel gitar</b> dulu dengan “Penyetel gitar” di Teman Jamming. Senar harus pas, karena nada sampel dipakai sebagai patokan.</li>
+    <li><b>Ruangan sepi.</b> Matikan kipas, AC, TV. Aktifkan mode pesawat atau Jangan Ganggu supaya notifikasi tidak ikut terekam.</li>
+    <li><b>Letakkan HP</b> 20–30 cm dari gitar, mikrofon bawah HP menghadap lubang suara (sedikit ke arah sambungan leher). Taruh di penyangga atau bantal, jangan dipegang dan jangan menempel di badan gitar.</li>
+    <li><b>Petik satu kali</b> tiap nada, dengan jari atau kuku, kekuatan sedang dan sama setiap nada. Tekan fret dengan jelas.</li>
+    <li><b>Biarkan berdenging.</b> Setelah dipetik, jangan sentuh senar dan jangan bergerak selama rekaman (6 detik). Hitung mundur 3 detik memberi waktu melepas layar.</li>
+    <li><b>Cek level</b> dulu: nyalakan mikrofon, petik senar. Bar sebaiknya masuk area berwarna, jangan sampai merah.</li>
+  </ol>
+</details>
+
+<div class="card">
+  <label>Mikrofon</label>
+  <button class="wb" id="mic" style="margin-top:0">Nyalakan mikrofon</button>
+  <div class="hint" id="mst">Mikrofon mati. Echo cancellation, noise suppression, dan auto gain dimatikan supaya suara gitar tidak diolah HP.</div>
+</div>
+
+<div class="card">
+  <label>Level mikrofon</label>
+  <div class="meter"><i id="lvl"></i></div>
+  <div class="mrow"><span>pelan</span><span>pas</span><span>pecah</span></div>
+  <div class="nn" id="nn">E2</div>
+  <div class="ni" id="ni"></div>
+  <div class="ns" id="ns"></div>
+  <div class="cd" id="cd"></div>
+  <div class="cs" id="cs"></div>
+  <div class="rb" id="rbw" hidden><i id="rbar"></i></div>
+  <canvas id="wv" aria-label="Bentuk gelombang hasil rekaman"></canvas>
+  <div class="vd" id="vd"></div>
+  <button id="rec">● Rekam nada ini</button>
+  <div class="tg"><button id="pl" disabled>▶ Dengar</button><button id="nx">Lanjut ›</button></div>
+</div>
+
+<div class="card">
+  <label>Semua nada (ketuk untuk memilih)</label>
+  <div class="chs" id="chs"></div>
+  <div class="hint">S6·3 = senar 6 fret 3. ✓ bagus, ! ada catatan tapi bisa dipakai, ✕ harus diulang (tidak ikut diekspor). Rekaman tersimpan di perangkat ini, jadi boleh dilanjutkan nanti.</div>
+</div>
+
+<div class="card">
+  <label>Ekspor</label>
+  <div id="xsum" class="ni" style="margin-top:0;font-size:14px">Belum ada nada.</div>
+  <div class="tg"><button id="tsc" disabled>▶ Tes tangga nada</button><button id="tch" disabled>▶ Tes chord</button></div>
+  <div class="hint">Tes memainkan nada-nada di antara sampel dengan menggeser sampel terdekat, persis seperti yang nanti dilakukan Teman Jamming. Kalau terdengar aneh di nada tertentu, ulangi nada di dekatnya.</div>
+  <button class="wb" id="zip" disabled>⬇ Simpan ZIP</button>
+  <button class="wb" id="shr" disabled>Bagikan ZIP…</button>
+  <details class="adv"><summary>Pengaturan lanjutan</summary>
+    <label class="lb" style="margin-top:12px">Panjang maksimal per nada</label>
+    <select id="omax" aria-label="Panjang maksimal"><option value="2">2 detik (lebih kecil)</option><option value="3" selected>3 detik (disarankan)</option><option value="4">4 detik (lebih panjang, lebih besar)</option></select>
+    <div class="tg"><button id="ocor">Koreksi nada otomatis: nyala</button></div>
+    <div class="tg"><button id="oskp">Abaikan cek nada salah: mati</button></div>
+    <div class="hint">Koreksi nada: kalau nada yang terdeteksi meleset kurang dari 50 sen, sampel digeser tipis ke nada yang tepat. “Abaikan cek nada salah” hanya dipakai kalau pendeteksi keliru padahal kamu yakin nadanya benar.</div>
+  </details>
+  <button class="wb" id="clr">Hapus semua rekaman</button>
+</div>
+
+<details class="card dtl" id="where">
+  <summary>Setelah ZIP tersimpan, ditaruh di mana?</summary>
+  <ol>
+    <li><b>Ekstrak</b> ZIP. Isinya satu folder <code>sampel/nylon/</code> berisi <code>manifest.json</code> dan satu berkas <code>.wav</code> per nada (nama berkas = nomor nada MIDI).</li>
+    <li><b>Taruh folder <code>sampel</code></b> di folder proyek, sejajar dengan <code>teman-jamming.html</code>:
+<pre>proyek/
+├─ teman-jamming.html
+├─ teman-jamming.css
+├─ teman-jamming.js
+├─ lame.min.js
+└─ sampel/
+   └─ nylon/
+      ├─ manifest.json
+      ├─ 40.wav
+      ├─ 43.wav
+      └─ … (satu berkas per nada)</pre></li>
+    <li><b>Di Termux</b> (jalankan <code>termux-setup-storage</code> sekali bila belum): <pre>cd FOLDER_PROYEK
+unzip -o ~/storage/downloads/sampel-nylon.zip</pre>
+    Ganti <code>FOLDER_PROYEK</code> dengan folder proyekmu. Kalau nama ZIP yang tersimpan berbeda, sesuaikan.</li>
+    <li><b>Commit</b> folder <code>sampel/</code> ke GitHub supaya ikut tampil di GitHub Pages (kira-kira 3–4 MB).</li>
+    <li><b>Beri tahu Claude</b> kalau sudah di tempat. Langkah berikutnya: pemuat sampel di Teman Jamming yang membaca <code>sampel/nylon/manifest.json</code>.</li>
+  </ol>
+</details>
+
+<div id="toast" role="status"></div>
+
+<script>
+/*DSP-START*/
+const NOTES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const OPEN=[40,45,50,55,59,64];
+/* 14 nada, satu tiap 3 semiton, E2 sampai G5. s = senar (6 paling tebal), f = fret */
+const PLAN=[
+ {m:40,s:6,f:0},{m:43,s:6,f:3},{m:46,s:5,f:1},{m:49,s:5,f:4},{m:52,s:4,f:2},
+ {m:55,s:3,f:0},{m:58,s:3,f:3},{m:61,s:2,f:2},{m:64,s:1,f:0},{m:67,s:1,f:3},
+ {m:70,s:1,f:6},{m:73,s:1,f:9},{m:76,s:1,f:12},{m:79,s:1,f:15}
+];
+const nm=m=>NOTES[((m%12)+12)%12]+(Math.floor(m/12)-1);
+const pct=(a,p)=>{const s=Array.from(a).sort((x,y)=>x-y);return s[Math.min(s.length-1,Math.floor(p*s.length))]};
+function rmsEnv(x,hop,win){
+  const n=Math.max(0,Math.floor((x.length-win)/hop)+1),o=new Float32Array(n);
+  for(let i=0;i<n;i++){let s=0;const a=i*hop;for(let k=0;k<win;k++){const v=x[a+k];s+=v*v}o[i]=Math.sqrt(s/win)}
+  return o;
+}
+/* cari awal petikan, akhir bunyi, kekerasan, dan kebisingan */
+function analyze(x,sr,maxLen){
+  const hop=Math.max(1,Math.round(sr*.001)),win=hop*2,env=rmsEnv(x,hop,win);
+  let peak=0,clipN=0;
+  for(let i=0;i<x.length;i++){const a=Math.abs(x[i]);if(a>peak)peak=a;if(a>=.985)clipN++}
+  let mx=0;for(let i=0;i<env.length;i++)if(env[i]>mx)mx=env[i];
+  const r={peak,clip:clipN>=3,mx,dur:x.length/sr};
+  const sm=50;
+  if(env.length<sm*2||mx<.002){r.err='sepi';return r}
+  /* lantai derau = rata-rata RMS 50 ms yang paling pelan */
+  let nf=Infinity,acc=0;
+  for(let i=0;i<env.length;i++){
+    acc+=env[i]*env[i];if(i>=sm)acc-=env[i-sm]*env[i-sm];
+    if(i>=sm-1){const v=Math.sqrt(Math.max(acc,0)/sm);if(v<nf)nf=v}
+  }
+  nf=Math.max(nf,1e-5);r.nf=nf;r.snr=20*Math.log10(mx/nf);
+  const thr=Math.max(nf*6,mx*.1);
+  let i0=0;while(i0<env.length&&env[i0]<thr)i0++;
+  const start=Math.max(0,i0*hop-Math.round(sr*.004));
+  let ie=env.length-1;const te=Math.max(nf*3,mx*.01);
+  while(ie>i0&&env[ie]<te)ie--;
+  const cap=start+Math.round(maxLen*sr);
+  const end=Math.min(x.length,ie*hop+win+Math.round(sr*.05),cap);
+  r.start=start;r.end=end;
+  r.late=(ie>=env.length-20)&&(cap>x.length);
+  if(end-start<.3*sr){r.err='pendek';return r}
+  return r;
+}
+/* YIN: nada dasar 60–1000 Hz. buf harus 8192 sampel. Hasil Hz, atau -1 */
+function yinF0(buf,sr){
+  const W=buf.length>>1,tmin=Math.floor(sr/1000),tmax=Math.min(W-2,Math.floor(sr/60));
+  const d=new Float32Array(tmax+2),n=new Float32Array(tmax+2);
+  for(let t=1;t<=tmax;t++){let s=0;for(let i=0;i<W;i++){const v=buf[i]-buf[i+t];s+=v*v}d[t]=s}
+  let run=0;n[0]=1;
+  for(let t=1;t<=tmax;t++){run+=d[t];n[t]=run>0?d[t]*t/run:1}
+  let t=Math.max(2,tmin),found=false;
+  while(t<tmax){if(n[t]<.15){while(t+1<tmax&&n[t+1]<n[t])t++;found=true;break}t++}
+  if(!found){let m=Math.max(2,tmin);for(let k=m;k<=tmax;k++)if(n[k]<n[m])m=k;if(n[m]>.3)return -1;t=m}
+  let tp=t;
+  if(t>1&&t<tmax){const a=n[t-1],b=n[t],c=n[t+1],den=a-2*b+c;if(den!==0)tp=t+(a-c)/(2*den)}
+  return sr/tp;
+}
+/* nada (MIDI desimal) dari tiga jendela setelah serangan; median. null kalau tidak terbaca */
+function measurePitch(x,sr,start,minRms){
+  const L=8192,out=[];
+  for(const off of [.10,.22,.34]){
+    const a=start+Math.round(off*sr);
+    if(a+L>x.length)continue;
+    const seg=x.subarray(a,a+L);let s=0;for(let i=0;i<L;i++)s+=seg[i]*seg[i];
+    if(Math.sqrt(s/L)<minRms)continue;
+    const f=yinF0(seg,sr);
+    if(f>0)out.push(69+12*Math.log2(f/440));
+  }
+  if(!out.length)return null;
+  out.sort((p,q)=>p-q);return out[out.length>>1];
+}
+/* baca dengan kecepatan rho (>1 = nada naik), interpolasi Catmull-Rom */
+function resample(x,rho){
+  const n=Math.floor((x.length-3)/rho),o=new Float32Array(Math.max(0,n));
+  for(let i=0;i<n;i++){
+    const p=i*rho,k=Math.floor(p),f=p-k;
+    const a=x[Math.max(0,k-1)],b=x[k],c=x[k+1],d=x[k+2];
+    o[i]=((( -.5*a+1.5*b-1.5*c+.5*d)*f+(a-2.5*b+2*c-.5*d))*f+.5*(c-a))*f+b;
+  }
+  return o;
+}
+function judge(r,m,opt){
+  const v=[];
+  if(r.err==='sepi'){v.push(['bad','Petikan tidak terdengar. Dekatkan HP atau petik lebih kuat, lalu ulangi.']);r.bad=true;r.v=v;return v}
+  if(r.err==='pendek'){v.push(['bad','Bunyi terlalu pendek. Biarkan senar berdenging dan jangan disentuh.']);r.bad=true;r.v=v;return v}
+  if(r.clip)v.push(['bad','Terlalu keras, suara pecah. Jauhkan HP atau petik lebih pelan.']);
+  else if(r.peak<.06)v.push(['bad','Terlalu pelan. Dekatkan HP atau petik lebih kuat.']);
+  else v.push(['ok','Level pas.']);
+  if(r.det==null)v.push(['warn','Nada tidak bisa dikenali, jadi tidak dicek. Pastikan hanya satu senar yang berbunyi.']);
+  else if(r.wrong)v.push(['bad','Terdeteksi '+nm(Math.round(r.det))+', seharusnya '+nm(m)+'. Cek senar dan fret, atau setel gitar.']);
+  else{
+    const c=Math.round(r.cents),sg=(c>0?'+':'')+c+' sen';
+    if(Math.abs(r.cents)>20)v.push(['warn','Nada agak '+(c<0?'rendah':'tinggi')+' ('+sg+'). '+(r.fixed?'Dikoreksi otomatis; lebih baik setel senar lalu ulangi.':'Setel senar lalu ulangi.')]);
+    else v.push(['ok','Nada pas ('+sg+').'+(r.fixed?' Dikoreksi tipis.':'')]);
+    if(opt.skipPitch&&Math.abs(r.cents)>50)v[v.length-1]=['warn','Nada meleset '+Math.round(r.cents)+' sen, pengecekan dimatikan.'];
+  }
+  if(r.snr<20)v.push(['warn','Agak berisik. Coba ruangan lebih sepi atau dekatkan HP.']);
+  if(r.late)v.push(['warn','Petikan terlalu lambat, bunyi masih berdenging saat rekaman berhenti.']);
+  r.bad=v.some(x=>x[0]==='bad');r.v=v;return v;
+}
+function processTake(raw,sr,m,opt){
+  const r=analyze(raw,sr,opt.max);
+  if(r.err){judge(r,m,opt);return r}
+  const det=measurePitch(raw,sr,r.start,Math.max(r.nf*4,.003));
+  r.det=det;r.cents=det==null?null:(det-m)*100;
+  r.wrong=det!=null&&Math.abs(det-m)>.5&&!opt.skipPitch;
+  let seg=raw.slice(r.start,r.end);
+  if(opt.correct&&det!=null&&Math.abs(r.cents)>=1&&Math.abs(r.cents)<=50){seg=resample(seg,Math.pow(2,-r.cents/1200));r.fixed=true}
+  const mxs=Math.round(opt.max*sr);if(seg.length>mxs)seg=seg.slice(0,mxs);
+  const fi=Math.round(sr*.003),fo=Math.min(Math.round(sr*.35),Math.floor(seg.length*.3));
+  for(let i=0;i<fi&&i<seg.length;i++)seg[i]*=i/fi;
+  for(let i=0;i<fo;i++)seg[seg.length-1-i]*=.5-.5*Math.cos(Math.PI*i/fo);
+  let pk=0;for(let i=0;i<seg.length;i++){const a=Math.abs(seg[i]);if(a>pk)pk=a}
+  const L=Math.min(seg.length,Math.round(sr*.4));let s=0;for(let i=0;i<L;i++)s+=seg[i]*seg[i];
+  const rms=Math.sqrt(s/Math.max(1,L)),g=Math.min(.1/Math.max(rms,1e-6),.9/Math.max(pk,1e-6));
+  for(let i=0;i<seg.length;i++)seg[i]*=g;
+  r.pcm=seg;r.gain=g;r.len=seg.length/sr;
+  judge(r,m,opt);return r;
+}
+function wavBytes(pcm,sr){
+  const n=pcm.length,b=new ArrayBuffer(44+n*2),v=new DataView(b);
+  const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);
+  v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);
+  v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++){const s=Math.max(-1,Math.min(1,pcm[i]));v.setInt16(44+i*2,s<0?s*32768:s*32767,true)}
+  return new Uint8Array(b);
+}
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRCT[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+/* ZIP tanpa kompresi (store). files: [{name, data: Uint8Array}] */
+function zipStore(files){
+  const enc=new TextEncoder(),d=new Date();
+  const dt=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),dd=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+  const parts=[],cds=[];let off=0;
+  files.forEach(f=>{
+    const nb=enc.encode(f.name),crc=crc32(f.data),sz=f.data.length;
+    const h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);
+    h.setUint16(10,dt,true);h.setUint16(12,dd,true);h.setUint32(14,crc,true);h.setUint32(18,sz,true);h.setUint32(22,sz,true);
+    h.setUint16(26,nb.length,true);h.setUint16(28,0,true);
+    parts.push(new Uint8Array(h.buffer),nb,f.data);
+    const c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);
+    c.setUint16(12,dt,true);c.setUint16(14,dd,true);c.setUint32(16,crc,true);c.setUint32(20,sz,true);c.setUint32(24,sz,true);
+    c.setUint16(28,nb.length,true);c.setUint32(42,off,true);
+    cds.push(new Uint8Array(c.buffer),nb);
+    off+=30+nb.length+sz;
+  });
+  let cdLen=0;cds.forEach(u=>cdLen+=u.length);
+  const e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);
+  e.setUint32(12,cdLen,true);e.setUint32(16,off,true);
+  return [...parts,...cds,new Uint8Array(e.buffer)];
+}
+/*DSP-END*/
+
+/* ---------- aplikasi ---------- */
+const $=id=>document.getElementById(id);
+const REC_S=6,SN=['E','B','G','D','A','E'],OK='rs-opt',DBN='rekam-sampel',ST='takes';
+let takes={},cache={},cur=0,busy=false,abort=false;
+let actx=null,stream=null,node=null,analyser=null,abuf=null,capOn=false,chunks=null,recPeak=0,hold=0,wl=null,micMsg='';
+let opt={max:3,correct:true,skipPitch:false};
+try{const v=JSON.parse(localStorage.getItem(OK)||'null');if(v){if([2,3,4].includes(v.max))opt.max=v.max;opt.correct=v.correct!==false;opt.skipPitch=!!v.skipPitch}}catch(e){}
+const saveOpt=()=>{try{localStorage.setItem(OK,JSON.stringify(opt))}catch(e){}};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let tT;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('on'),2800)}
+
+/* penyimpanan rekaman mentah di IndexedDB supaya aman kalau halaman dimuat ulang */
+let db=null,dbOk=true;
+function dbOpen(){return new Promise((res,rej)=>{try{const q=indexedDB.open(DBN,1);q.onupgradeneeded=()=>q.result.createObjectStore(ST,{keyPath:'m'});q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}})}
+const dbReq=(mode,fn)=>new Promise((res,rej)=>{if(!db)return res(null);try{const tx=db.transaction(ST,mode),q=fn(tx.objectStore(ST));tx.oncomplete=()=>res(q&&q.result);tx.onerror=()=>rej(tx.error)}catch(e){rej(e)}});
+const dbPut=t=>dbReq('readwrite',s=>s.put(t)).catch(()=>{dbOk=false});
+const dbClear=()=>dbReq('readwrite',s=>s.clear()).catch(()=>{});
+const dbAll=()=>dbReq('readonly',s=>s.getAll()).catch(()=>null);
+
+function getRes(m){
+  const t=takes[m];if(!t)return null;
+  const key=t.t+'|'+opt.max+'|'+opt.correct+'|'+opt.skipPitch,c=cache[m];
+  if(c&&c.key===key)return c.r;
+  const r=processTake(t.pcm,t.sr,m,opt);cache[m]={key,r};return r;
+}
+const stOf=m=>{const t=takes[m];if(!t)return '';const r=getRes(m);return r.bad?'bad':(r.v.some(x=>x[0]==='warn')?'warn':'ok')};
+
+/* ---------- mikrofon ---------- */
+const WSRC="class C extends AudioWorkletProcessor{process(i){const c=i[0]&&i[0][0];if(c)this.port.postMessage(c.slice(0));return true}}registerProcessor('tj-cap',C);";
+const cap=c=>{if(capOn&&chunks)chunks.push(c)};
+async function micOn(){
+  if(stream)return true;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){micMsg='Browser ini tidak bisa mengakses mikrofon. Buka lewat HTTPS (misalnya GitHub Pages) atau localhost.';paintMic();return false}
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
+  catch(e){micMsg=e&&e.name==='NotAllowedError'?'Izin mikrofon ditolak. Izinkan lewat pengaturan situs di browser, lalu coba lagi.':'Mikrofon tidak bisa dibuka'+(e&&e.name?' ('+e.name+')':'')+'.';paintMic();return false}
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    actx=new AC();if(actx.state==='suspended')await actx.resume();
+    const src=actx.createMediaStreamSource(stream);
+    analyser=actx.createAnalyser();analyser.fftSize=1024;abuf=new Float32Array(1024);src.connect(analyser);
+    const zero=actx.createGain();zero.gain.value=0;zero.connect(actx.destination);
+    let ok=false;
+    if(actx.audioWorklet&&window.AudioWorkletNode){
+      try{
+        const url=URL.createObjectURL(new Blob([WSRC],{type:'text/javascript'}));
+        await actx.audioWorklet.addModule(url);URL.revokeObjectURL(url);
+        node=new AudioWorkletNode(actx,'tj-cap',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1],channelCount:1,channelCountMode:'explicit'});
+        node.port.onmessage=e=>cap(e.data);ok=true;
+      }catch(e){node=null}
+    }
+    if(!ok){node=actx.createScriptProcessor(4096,1,1);node.onaudioprocess=e=>cap(new Float32Array(e.inputBuffer.getChannelData(0)))}
+    src.connect(node);node.connect(zero);
+  }catch(e){closeMic();micMsg='Gagal menyiapkan perekam di perangkat ini.';paintMic();return false}
+  try{if('wakeLock' in navigator)wl=await navigator.wakeLock.request('screen')}catch(e){}
+  micMsg='Mikrofon menyala ('+actx.sampleRate+' Hz). Petik senar untuk mengecek level.';paintMic();meterLoop();return true;
+}
+function closeMic(){
+  try{if(wl)wl.release()}catch(e){}wl=null;
+  try{if(node){node.disconnect();if(node.port)node.port.onmessage=null;node.onaudioprocess=null}}catch(e){}
+  try{if(stream)stream.getTracks().forEach(t=>t.stop())}catch(e){}
+  try{if(actx)actx.close()}catch(e){}
+  stream=actx=node=analyser=null;hold=0;$('lvl').style.width='0';
+}
+function paintMic(){
+  const on=!!stream,b=$('mic');
+  b.textContent=on?'Matikan mikrofon':'Nyalakan mikrofon';b.classList.toggle('on',on);
+  $('mst').textContent=micMsg||'Mikrofon mati. Echo cancellation, noise suppression, dan auto gain dimatikan supaya suara gitar tidak diolah HP.';
+}
+function meterLoop(){
+  if(!analyser)return;
+  analyser.getFloatTimeDomainData(abuf);
+  let p=0;for(let i=0;i<abuf.length;i++){const a=Math.abs(abuf[i]);if(a>p)p=a}
+  hold=Math.max(p,hold*.94);
+  if(p>recPeak)recPeak=p;
+  const db=hold>0?20*Math.log10(hold):-99,pc=Math.max(0,Math.min(1,(db+60)/60));
+  const e=$('lvl');e.style.width=(pc*100)+'%';e.className=db>-3?'hi':db>-6?'md':'';
+  requestAnimationFrame(meterLoop);
+}
+$('mic').onclick=async()=>{if(busy)return;if(stream){closeMic();micMsg='';paintMic()}else await micOn()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(busy)abort=true;if(stream){closeMic();micMsg='Mikrofon dimatikan karena layar ditinggalkan.';paintMic()}}});
+
+/* ---------- rekam ---------- */
+function setCd(t,s,go){$('cd').textContent=t;$('cd').className='cd'+(go?' go':'');$('cs').textContent=s||''}
+function paintBtns(){
+  const b=$('rec');b.textContent=busy?'■ Batal':'● Rekam nada ini';b.classList.toggle('run',busy);
+  const has=!!takes[PLAN[cur].m]&&!busy;
+  $('pl').disabled=!has||!getRes(PLAN[cur].m)||!getRes(PLAN[cur].m).pcm;
+  $('nx').disabled=busy;
+  ['tsc','tch','zip','shr'].forEach(id=>{if(busy)$(id).disabled=true});
+  if(!busy)paintExport();
+}
+async function recordTake(){
+  if(busy){abort=true;return}
+  const m=PLAN[cur].m;
+  busy=true;abort=false;paintBtns();
+  if(!(await micOn())){busy=false;paintBtns();return}
+  clearResult();
+  for(let k=3;k>=1&&!abort;k--){setCd(String(k),'Siapkan jari, lepaskan layar');await sleep(1000)}
+  if(abort){setCd('','Dibatalkan.');busy=false;abort=false;paintBtns();return}
+  chunks=[];capOn=true;recPeak=0;$('rbw').hidden=false;
+  setCd('PETIK!','Petik satu kali, biarkan berdenging',true);
+  const t0=performance.now();
+  while(!abort&&performance.now()-t0<REC_S*1000){$('rbar').style.width=Math.min(100,(performance.now()-t0)/(REC_S*10))+'%';await sleep(50)}
+  capOn=false;$('rbw').hidden=true;$('rbar').style.width='0';
+  const got=chunks;chunks=null;
+  if(abort||!actx){setCd('','Dibatalkan.');busy=false;abort=false;paintBtns();return}
+  let n=0;got.forEach(c=>n+=c.length);
+  if(n<actx.sampleRate*2){setCd('','Rekaman tidak masuk. Matikan lalu nyalakan lagi mikrofonnya.');busy=false;paintBtns();return}
+  const raw=new Float32Array(n);let o=0;got.forEach(c=>{raw.set(c,o);o+=c.length});
+  const t={m,sr:actx.sampleRate,pcm:raw,t:Date.now()};
+  takes[m]=t;delete cache[m];await dbPut(t);
+  setCd('','');busy=false;paintAll();showResult();
+}
+$('rec').onclick=recordTake;
+
+/* ---------- tampilan ---------- */
+function clearResult(){$('vd').innerHTML='';const c=$('wv'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height)}
+function showResult(){
+  const m=PLAN[cur].m,r=getRes(m);clearResult();
+  if(!r)return;
+  $('vd').innerHTML=r.v.map(x=>`<div class="vi ${x[0]}">${x[0]==='ok'?'✓':x[0]==='warn'?'!':'✕'} ${x[1]}</div>`).join('');
+  if(r.pcm){
+    const c=$('wv'),dpr=window.devicePixelRatio||1,w=c.clientWidth*dpr,h=c.clientHeight*dpr;
+    c.width=w;c.height=h;const x=c.getContext('2d'),cs=getComputedStyle(document.documentElement);
+    x.strokeStyle=cs.getPropertyValue('--ac').trim()||'#d9622b';x.lineWidth=1;x.beginPath();
+    const step=r.pcm.length/w;
+    for(let i=0;i<w;i++){let lo=1,hi=-1;const a=Math.floor(i*step),b=Math.min(r.pcm.length,Math.floor((i+1)*step)+1);for(let k=a;k<b;k++){const v=r.pcm[k];if(v<lo)lo=v;if(v>hi)hi=v}
+      x.moveTo(i+.5,h/2-hi*h/2*.95);x.lineTo(i+.5,h/2-lo*h/2*.95)}
+    x.stroke();
+    x.fillStyle=cs.getPropertyValue('--mut').trim()||'#7a6e62';x.font=(11*dpr)+'px system-ui';x.fillText(r.len.toFixed(1)+' dtk',6*dpr,14*dpr);
+  }
+}
+function paintNow(){
+  const p=PLAN[cur];
+  $('nn').textContent=nm(p.m);
+  $('ni').textContent='Senar '+p.s+' ('+SN[p.s-1]+(p.s===1?' tipis':p.s===6?' tebal':'')+') · '+(p.f?'fret '+p.f:'kosong, jangan menekan');
+  $('ns').textContent=p.f?'Tekan tepat di belakang kawat fret ke-'+p.f+(p.m===79?'. Tinggi dan sulit dijangkau; boleh dilewati.':'.'):'Petik senar terbuka.';
+  setCd('','');showResult();paintBtns();
+}
+function paintChips(){
+  $('chs').innerHTML=PLAN.map((p,i)=>{const st=stOf(p.m);return `<button class="ch ${st}${i===cur?' cur':''}" data-i="${i}"><b>${nm(p.m)}</b><small>S${p.s}·${p.f}</small><i>${st==='ok'?'✓':st==='warn'?'!':st==='bad'?'✕':''}</i></button>`}).join('');
+}
+function good(){return PLAN.filter(p=>takes[p.m]&&!getRes(p.m).bad)}
+function paintExport(){
+  const g=good(),rec=PLAN.filter(p=>takes[p.m]).length,bad=rec-g.length,miss=PLAN.length-rec;
+  $('prog').textContent=g.length+' / '+PLAN.length;
+  let sz=0;g.forEach(p=>{sz+=getRes(p.m).pcm.length*2+44});
+  $('xsum').textContent=g.length?`Siap diekspor: ${g.length} nada (±${(sz/1048576).toFixed(1)} MB).`+(miss?` Belum direkam: ${miss}.`:'')+(bad?` Perlu diulang (tidak ikut): ${bad}.`:''):'Belum ada nada yang siap.';
+  ['tsc','tch','zip','shr'].forEach(id=>$(id).disabled=busy||!g.length);
+  $('omax').value=opt.max;
+  $('ocor').textContent='Koreksi nada otomatis: '+(opt.correct?'nyala':'mati');$('ocor').classList.toggle('on',opt.correct);
+  $('oskp').textContent='Abaikan cek nada salah: '+(opt.skipPitch?'nyala':'mati');$('oskp').classList.toggle('on',opt.skipPitch);
+}
+function paintAll(){paintChips();paintExport();paintBtns()}
+function sel(i){if(busy)return;cur=Math.max(0,Math.min(PLAN.length-1,i));paintChips();paintNow()}
+$('chs').onclick=e=>{const b=e.target.closest('button');if(b)sel(+b.dataset.i)};
+$('nx').onclick=()=>{if(cur<PLAN.length-1)sel(cur+1);else{toast('Semua nada sudah dilewati. Lanjut ke Ekspor.');$('zip').scrollIntoView({block:'center'})}};
+$('omax').onchange=e=>{opt.max=+e.target.value;saveOpt();paintAll();showResult()};
+$('ocor').onclick=()=>{opt.correct=!opt.correct;saveOpt();paintAll();showResult()};
+$('oskp').onclick=()=>{opt.skipPitch=!opt.skipPitch;saveOpt();paintAll();showResult()};
+
+/* ---------- putar ---------- */
+let pctx=null;
+function ctxOut(){if(actx&&actx.state!=='closed')return actx;if(!pctx||pctx.state==='closed'){const AC=window.AudioContext||window.webkitAudioContext;pctx=new AC()}if(pctx.state==='suspended')pctx.resume();return pctx}
+function avail(){return good().map(p=>({m:p.m,pcm:getRes(p.m).pcm,sr:takes[p.m].sr}))}
+function voice(c,dest,A,midi,t,dur,vol){
+  let b=A[0];for(const a of A)if(Math.abs(a.m-midi)<Math.abs(b.m-midi))b=a;
+  const buf=c.createBuffer(1,b.pcm.length,b.sr);buf.copyToChannel(b.pcm,0);
+  const s=c.createBufferSource();s.buffer=buf;s.playbackRate.value=Math.pow(2,(midi-b.m)/12);
+  const g=c.createGain();g.gain.setValueAtTime(vol,t);g.gain.setValueAtTime(vol,t+dur);g.gain.linearRampToValueAtTime(0,t+dur+.35);
+  s.connect(g);g.connect(dest);s.start(t);s.stop(t+dur+.4);
+}
+function playSeq(fn,total){
+  if(busy)return;busy=true;paintBtns();
+  const c=ctxOut(),comp=c.createDynamicsCompressor();comp.connect(c.destination);
+  fn(c,comp,c.currentTime+.1);
+  setTimeout(()=>{busy=false;paintBtns()},total*1000+300);
+}
+$('pl').onclick=()=>{
+  const m=PLAN[cur].m,r=getRes(m);if(!r||!r.pcm)return;
+  playSeq((c,d,t)=>{const buf=c.createBuffer(1,r.pcm.length,takes[m].sr);buf.copyToChannel(r.pcm,0);const s=c.createBufferSource();s.buffer=buf;s.connect(d);s.start(t)},r.len+.2);
+};
+$('tsc').onclick=()=>{const A=avail();if(!A.length)return;playSeq((c,d,t)=>{for(let i=0;i<=36;i++)voice(c,d,A,40+i,t+i*.28,.4,.6)},37*.28+.8)};
+$('tch').onclick=()=>{
+  const A=avail();if(!A.length)return;
+  const P=[[48,52,55,60,64],[43,47,50,55,59,67],[45,52,57,60,64],[41,48,53,57,60,65]];
+  playSeq((c,d,t)=>{P.forEach((ch,k)=>ch.forEach((n,j)=>voice(c,d,A,n,t+k*2+j*.03,1.4,.5)))},8.5);
+};
+
+/* ---------- ekspor ---------- */
+function buildZip(){
+  const files=[],notes=[];let sr=0;
+  good().forEach(p=>{
+    const r=getRes(p.m),t=takes[p.m];sr=t.sr;
+    files.push({name:'sampel/nylon/'+p.m+'.wav',data:wavBytes(r.pcm,t.sr)});
+    notes.push({midi:p.m,note:nm(p.m),file:p.m+'.wav',string:p.s,fret:p.f,tune:r.cents==null?null:Math.round(r.cents),dur:+r.len.toFixed(2)});
+  });
+  const man={id:'nylon',name:'Yamaha C315 (nilon)',sr,corrected:opt.correct,created:new Date().toISOString(),notes};
+  files.push({name:'sampel/nylon/manifest.json',data:new TextEncoder().encode(JSON.stringify(man,null,1))});
+  return new Blob(zipStore(files),{type:'application/zip'});
+}
+$('zip').onclick=()=>{
+  if(busy)return;const blob=buildZip(),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='sampel-nylon.zip';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  $('where').open=true;$('where').scrollIntoView({block:'start'});
+  toast('ZIP disimpan ('+(blob.size/1048576).toFixed(1)+' MB). Cek folder Unduhan.');
+};
+$('shr').onclick=async()=>{
+  if(busy)return;const f=new File([buildZip()],'sampel-nylon.zip',{type:'application/zip'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'sampel-nylon.zip'});return}}
+  catch(e){if(e&&e.name==='AbortError')return}
+  toast('Perangkat ini tidak mendukung Bagikan. Pakai Simpan ZIP.');
+};
+let armT,armed=false;
+$('clr').onclick=async e=>{
+  if(armed){clearTimeout(armT);armed=false;takes={};cache={};await dbClear();e.target.textContent='Hapus semua rekaman';cur=0;paintAll();paintNow();toast('Semua rekaman dihapus')}
+  else{armed=true;e.target.textContent='Yakin? Ketuk lagi untuk menghapus';armT=setTimeout(()=>{armed=false;e.target.textContent='Hapus semua rekaman'},3000)}
+};
+
+/* ---------- mulai ---------- */
+(async()=>{
+  try{db=await dbOpen()}catch(e){db=null;dbOk=false}
+  const all=await dbAll();
+  if(all)all.forEach(t=>{if(t&&PLAN.some(p=>p.m===t.m)&&t.pcm&&t.sr)takes[t.m]=t});
+  if(!db||!dbOk)toast('Penyimpanan browser tidak tersedia: rekaman hilang kalau halaman ditutup.');
+  const i=PLAN.findIndex(p=>!takes[p.m]||getRes(p.m).bad);
+  cur=i<0?0:i;
+  if(Object.keys(takes).length)$('prep').open=false;
+  paintMic();paintAll();paintNow();
+})();
+</script>
+</body>
+</html>

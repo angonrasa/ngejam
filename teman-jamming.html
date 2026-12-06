@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5efe6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16110d" media="(prefers-color-scheme: dark)">
+<title>Teman Jamming</title>
+<link rel="stylesheet" href="teman-jamming.css">
+</head>
+<body>
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+<symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+<symbol id="i-guitar" viewBox="0 0 24 24"><path d="m11.9 12.1 4.514-4.514"/><path d="M20.1 2.3a1 1 0 0 0-1.4 0l-1.114 1.114A2 2 0 0 0 17 4.828v1.344a2 2 0 0 1-.586 1.414A2 2 0 0 1 17.828 7h1.344a2 2 0 0 0 1.414-.586L21.7 5.3a1 1 0 0 0 0-1.4z"/><path d="m6 16 2 2"/><path d="M8.23 9.85A3 3 0 0 1 11 8a5 5 0 0 1 5 5 3 3 0 0 1-1.85 2.77l-.92.38A2 2 0 0 0 12 18a4 4 0 0 1-4 4 6 6 0 0 1-6-6 4 4 0 0 1 4-4 2 2 0 0 0 1.85-1.23z"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+<symbol id="i-cap" viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></symbol>
+<symbol id="i-swap" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+<symbol id="i-ruler" viewBox="0 0 24 24"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0z"/><path d="m14.5 12.5 2-2M11.5 9.5l2-2M8.5 6.5l2-2M17.5 15.5l2-2"/></symbol>
+<symbol id="i-hand" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v2"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></symbol>
+<symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+<symbol id="i-ear" viewBox="0 0 24 24"><path d="M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0"/><path d="M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4"/></symbol>
+<symbol id="i-timer" viewBox="0 0 24 24"><path d="M10 2h4"/><path d="M12 14l3-3"/><circle cx="12" cy="14" r="8"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+<symbol id="i-expand" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
+<symbol id="i-shrink" viewBox="0 0 24 24"><path d="M4 14h6v6"/><path d="M20 10h-6V4"/><path d="m14 10 7-7"/><path d="m3 21 7-7"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="i-tune" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M11 12H3M16 6H3M16 18H3M18 9v6M21 12h-6"/></symbol>
+<symbol id="i-bookmark" viewBox="0 0 24 24"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+<symbol id="i-drum" viewBox="0 0 24 24"><ellipse cx="12" cy="7" rx="8" ry="3"/><path d="M4 7v9c0 1.7 3.6 3 8 3s8-1.3 8-3V7"/><path d="m9 4-3-2M15 4l3-2"/></symbol>
+<symbol id="i-bass" viewBox="0 0 24 24"><path d="M4 14v-4M8 17V7M12 20V4M16 17V7M20 14v-4"/></symbol>
+<symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 12c2-5 4-5 6 0s4 5 6 0 4-5 6 0"/></symbol>
+<symbol id="i-vol" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></symbol>
+<symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></symbol>
+</svg>
+<header class="top">
+  <h1 class="brand"><span class="logo"><svg class="ico" aria-hidden="true"><use href="#i-guitar"/></svg></span>Teman Jamming</h1>
+  <button id="fs" class="fsb" aria-label="Layar penuh"><svg class="ico f-in" aria-hidden="true"><use href="#i-expand"/></svg><svg class="ico f-out" aria-hidden="true"><use href="#i-shrink"/></svg></button>
+</header>
+
+<div class="qrow">
+  <button class="pill" id="oSet" aria-label="Buka pengaturan lagu"><svg class="ico" aria-hidden="true"><use href="#i-tune"/></svg><span id="sum">Lagu</span><svg class="ico chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
+</div>
+
+<div class="card hero">
+  <div id="cur">–</div>
+  <div id="tones"></div>
+  <div id="dg"></div>
+  <div id="slx" class="slx" hidden></div>
+  <div id="nxt">Berikutnya: –</div>
+  <div id="trst" class="slx" hidden></div>
+  <div id="pgst" class="slx pgst" hidden></div>
+  <div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+  <details class="lg" id="lgS" hidden><summary>Cara baca diagram suling</summary><p>Lubang dihitung dari atas (dekat mulut tiup). Lingkaran penuh = lubang ditutup jari, kosong = dibuka. Diagram mengasumsikan lubang dibuka satu per satu dari bawah. “Nada chord” paling aman dimainkan di atas chord yang sedang berjalan. “Cocok” enak dipakai sebagai nada lewat. “Hindari” bertabrakan dengan chord atau kunci.</p></details>
+  <details class="lg" id="lgG"><summary>Cara baca diagram</summary><p>Angka di titik = jari: 1 telunjuk · 2 tengah · 3 manis · 4 kelingking. Garis panjang = barre (telunjuk menekan beberapa senar). Kalau capo dipasang, nama chord yang tampil adalah bentuk jarinya.</p></details>
+</div>
+
+<div class="card">
+  <div class="row" id="chips"></div>
+  <div id="strumw"><div class="shd"><div class="cap" id="strumcap">Pola strumming (↓ turun, ↑ naik)</div>
+  <button class="lnk" id="oStrum">Ubah pola</button></div>
+  <div class="strum" id="strum"></div></div>
+</div>
+
+<div class="card tcard">
+  <div class="tempo">
+    <button id="m" aria-label="Tempo turun">−</button>
+    <div id="bpmv">100 BPM</div>
+    <button id="p" aria-label="Tempo naik">+</button>
+  </div>
+</div>
+
+<div class="bar">
+  <div class="wl" id="wlst"></div>
+  <div class="dock" role="group" aria-label="Menu">
+    <button data-open="tLagu"><svg class="ico" aria-hidden="true"><use href="#i-music"/></svg><span>Lagu</span></button>
+    <button data-open="tIring"><svg class="ico" aria-hidden="true"><use href="#i-guitar"/></svg><span>Iringan</span></button>
+    <button id="go">▶ Mulai</button>
+    <button data-open="tMix"><svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg><span>Mixer</span></button>
+    <button data-open="tLatih"><svg class="ico" aria-hidden="true"><use href="#i-cap"/></svg><span>Latih</span></button>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
+<div id="back"></div>
+
+<section id="sheet" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="true">
+  <div class="shh">
+    <div class="tabs">
+      <button class="tab on" data-t="tLagu"><svg class="ico" aria-hidden="true"><use href="#i-music"/></svg><span>Lagu</span></button>
+      <button class="tab" data-t="tIring"><svg class="ico" aria-hidden="true"><use href="#i-guitar"/></svg><span>Iringan</span></button>
+      <button class="tab" data-t="tMix"><svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg><span>Mixer</span></button>
+      <button class="tab" data-t="tLatih"><svg class="ico" aria-hidden="true"><use href="#i-cap"/></svg><span>Latih</span></button>
+    </div>
+    <button id="shx" aria-label="Tutup"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="shb" id="shb">
+
+
+    <div class="pn on" id="tLagu">
+      <div class="sh first">Dasar lagu</div>
+      <div class="card">
+        <div class="g2">
+          <div><label class="mt0">Kunci</label><select id="key"></select></div>
+          <div><label class="mt0">Genre</label><select id="genre"></select></div>
+        </div>
+        <label>Progresi</label>
+        <select id="prog"></select>
+        <div class="g2">
+          <div id="capow"><label>Capo</label><select id="capo"></select></div>
+          <div><label>Birama</label><select id="rfmet" aria-label="Birama"><option value="8">4/4</option><option value="7">7/8</option><option value="10">5/4</option></select></div>
+        </div>
+        <div class="hint">Capo: chord yang tampil jadi bentuk jari, bunyinya tetap sesuai kunci. Birama berlaku untuk drum, bass, pad, dan riff. Di 7/8 dan 5/4 pola drum/bass disederhanakan, strumming dan petikan tetap 8 langkah.</div>
+        <label>Tempo</label>
+        <input type="range" id="bpm" min="50" max="180" value="100" aria-label="Tempo">
+        <label>Lama tiap chord</label>
+        <div class="tg mt0"><button id="bars">1 bar / chord</button></div>
+      </div>
+      <div class="sh">Buat, simpan &amp; ekspor</div>
+      <details class="card dtl" id="susunD"><summary><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-list"/></svg></span><span class="tt">Susun progresi sendiri</span></summary>
+        <div class="pal" id="pal"></div>
+        <div class="pal" id="pal2"></div>
+        <div class="seq" id="seq"></div>
+        <div class="hint" id="seqh"></div>
+        <div class="tg">
+          <button id="fromP">Salin dari progresi terpilih</button>
+          <button id="clr">Kosongkan</button>
+        </div>
+        <label>Simpan sebagai lagu</label>
+        <div class="svr"><input id="sname" placeholder="Nama lagu" maxlength="30" autocomplete="off"><button id="save">Simpan</button></div>
+      </details>
+      <details class="card dtl" id="songD"><summary><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-bookmark"/></svg></span><span class="tt">Lagu-ku</span><em id="songsum">0 tersimpan</em></summary>
+        <div id="songs"></div>
+      </details>
+      <details class="card dtl" id="xpD"><summary><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg></span><span class="tt">Ekspor audio (WAV / MP3)</span></summary>
+        <select id="xl" aria-label="Jumlah putaran">
+          <option value="1">1 putaran progresi</option>
+          <option value="2" selected>2 putaran progresi</option>
+          <option value="4">4 putaran progresi</option>
+          <option value="8">8 putaran progresi</option>
+        </select>
+        <div class="tg"><button id="xgo" class="wb mt0">Render WAV</button><button id="xmp" class="wb mt0">Render MP3</button></div>
+        <div class="hint" id="xst">Memakai kunci, genre, tempo, dan mixer yang sedang aktif. Tanpa hitungan mundur.</div>
+        <div id="xres" hidden>
+          <audio class="xaudio" id="xau" controls></audio>
+          <button id="xsv" class="wb">Simpan / Bagikan</button>
+        </div>
+      </details>
+    </div>
+
+    <div class="pn" id="tIring">
+      <div class="card">
+        <label class="mt0">Gitar iringan</label>
+        <div class="seg" id="gmode" role="group" aria-label="Mode gitar">
+          <button data-m="">Mati</button><button data-m="s">Strum</button><button data-m="p">Petik</button><button data-m="r">Riff</button>
+        </div>
+        <div class="hint" id="gmh"></div>
+        <div class="ged" id="gedS">
+        <div class="cap mt0">Ketuk kotak untuk ganti: ↓ turun, ↑ naik, ✕ teredam, · diam</div>
+        <div class="strum" id="sed"></div>
+        <div class="sct" id="sct"><span>1</span><span>&amp;</span><span>2</span><span>&amp;</span><span>3</span><span>&amp;</span><span>4</span><span>&amp;</span></div>
+        <div class="pre" id="spre"></div>
+        <div class="hint">Pola ikut tampil di layar utama. Ganti genre = pola kembali ke bawaan genre.</div>
+        <details class="adv" id="lgT"><summary>Teknik lanjutan</summary>
+          <div class="tg"><button id="sacc">Mode aksen: mati</button><button id="spm">Palm mute: mati</button></div>
+          <div class="tg"><button id="sx">Strum teredam ✕: mati</button><button id="s16">Grid 16 ketukan: mati</button></div>
+          <div class="hint">⇓ ⇑ = aksen (lebih keras): nyalakan Mode aksen, lalu ketuk kotak ↓ atau ↑. ✕ = strum teredam (senar dikendurkan tangan kiri, bunyi “cek”): nyalakan, lalu ketuk kotak sampai muncul ✕. Palm mute = telapak tangan kanan menahan senar dekat jembatan, bunyi pendek dan tumpul. Grid 16 ketukan = tiap ketukan dibagi 4 (1 e &amp; a), untuk pola funk dan 16th. Kembali ke 8 ketukan membuang ketukan “e” dan “a”.</div>
+        </details>
+        </div>
+        <div class="ged" id="gedP" hidden>
+        <div class="cap mt0">Ketuk kotak untuk menaruh atau membuang nada. Baris = senar, kolom = ketukan. Nada mengikuti chord yang sedang jalan.</div>
+        <div class="pkg" id="pkg"></div>
+        <div class="pre" id="ppre"></div>
+        <details class="adv" id="pktab"><summary>Tab 6 senar</summary>
+          <div class="cap" id="tabcn"></div>
+          <div class="tabn" id="tabn"></div>
+          <div class="hint">Angka = fret pada chord yang sedang jalan (0 = senar kosong; kalau pakai capo, dihitung dari capo). Kolom yang menyala = ketukan yang sedang dimainkan. Baris “jari” = jari tangan kanan yang memetik: p ibu jari (senar 6-4), i telunjuk (senar 3), m jari tengah (senar 2), a jari manis (senar 1). Dua huruf, mis. p+a, berarti dipetik bersamaan.</div>
+        </details>
+        <div class="hint">Pola ikut tampil di layar utama (angka = nomor senar).</div>
+        <details class="adv" id="pkadv"><summary>Teknik lanjutan</summary>
+          <div class="tg"><button id="pktop">Senar 3-2-1: disembunyikan</button><button id="pkth">Bass akar/kelima: disembunyikan</button><button id="pkclr">Kosongkan pola</button></div>
+          <div class="hint">Awalnya hanya senar bass (6, 5, 4) yang tampil. Tampilkan senar 3, 2, 1 kalau mau membuat petikan melodi. Senar atas otomatis tampil kalau polanya memakainya. Kalau senar yang kamu pilih tidak dipetik di chord itu (mis. senar 6 pada C), nada bass pindah ke senar terdekat yang dipetik. Palm mute di bagian strumming ikut berlaku untuk petikan. Baris R (akar) dan F (kelima) dipakai untuk Travis picking: ibu jari bergantian memetik bass akar dan bass kelima chord yang sedang jalan, jadi nadanya ikut berubah tiap chord. Bass kelima kadang jatuh di senar yang tidak dipetik di bentuk chord biasa (mis. senar 6 fret 3 pada C), dan itu memang begitu aturan Travis. Baris R/F otomatis tampil kalau polanya memakainya.</div>
+        </details>
+        </div>
+        <div class="ged" id="gedR" hidden>
+        <div class="tg mt0"><button id="rffol">Ikuti chord: nyala</button></div>
+        <div class="cap">Ketuk kotak, lalu ketuk nomor fret. Baris = senar (1 di atas), kolom = ketukan. PM = palm mute.</div>
+        <div class="tg" id="rfbt" hidden></div>
+        <div class="tg" id="rfhf" hidden><button data-h="0">Ketukan 1–2</button><button data-h="1">Ketukan 3–4</button></div>
+        <div class="pkg" id="rfg"></div>
+        <div class="cap" id="rfsel"></div>
+        <div class="rfkp" id="rfkp"></div>
+        <div class="tg"><button id="rfadv" class="on">Maju otomatis: nyala</button><button id="rfcp" hidden>Salin bar ini ke semua bar</button></div>
+        <label>Contoh riff <small class="lsm">memilih 7/8 atau 5/4 otomatis mengatur birama lagu</small></label>
+        <div id="rfpre"></div>
+        <details class="adv" id="rfadvd"><summary>Pengaturan riff</summary>
+          <div class="g2">
+            <div><label>Panjang</label><select id="rfbars" aria-label="Panjang riff"><option value="1">1 bar</option><option value="2">2 bar</option><option value="4">4 bar</option></select></div>
+            <div><label>Nada dasar riff</label><select id="rfroot" aria-label="Nada dasar riff"></select></div>
+          </div>
+          <button class="wb mt0" id="rfx16">Grid 16 ketukan (gallop): mati</button>
+          <div class="hint">Tiap ketukan dibagi 4 (1 e &amp; a), untuk gallop dan riff 16th. Hanya untuk birama 4/4. Editor menampilkan setengah bar sekali (ketukan 1–2 atau 3–4). Kembali ke 8 ketukan membuang langkah “e” dan “a”.</div>
+          <button class="wb" id="rftk">Teknik hammer / pull-off / slide: mati</button>
+          <div class="hint">Menambah baris “Tk” di bawah PM. Ketuk kotak Tk untuk berganti: h = hammer-on, p = pull-off, / = slide. Teknik menyambung ke nada ketukan sebelumnya di senar yang sama (satu bunyi, tanpa dipetik ulang). Kalau ketukan sebelumnya tidak ada nada di senar itu, nada dipetik biasa.</div>
+          <label>Dinamika bar ini</label>
+          <div class="tg" id="rfdyn"><button data-d="0">Pelan</button><button data-d="1">Normal</button><button data-d="2">Keras</button></div>
+          <div class="hint">Pelan–keras ala grunge: atur tiap bar (pakai tab Bar kalau riff 2 atau 4 bar). “Pelan” = volume lebih kecil (cocok dengan palm mute), “Keras” = lebih lantang untuk power chord.</div>
+          <div class="hint">Nada dasar riff = nada dasar tempat riff ini ditulis (mis. E untuk riff di fret rendah senar 6). Dengan “Ikuti chord” nyala, riff bergeser mengikuti akar chord yang sedang jalan (cocok untuk power chord yang bergerak); kalau mati, riff hanya digeser ke kunci yang dipilih dan tetap di sana.</div>
+          <button class="wb" id="rfclr">Kosongkan riff</button>
+        </details>
+        <div class="hint">Pola ikut tampil di layar utama dan ikut di hasil ekspor. Capo tidak berpengaruh. Riff tersimpan di perangkat ini. Satu ketukan = satu langkah 8th note; beberapa nada di satu kolom dibunyikan bersamaan (power chord).</div>
+        </div>
+        <button class="wb" id="gogo">Tutup &amp; putar</button>
+      </div>
+      <div class="card">
+        <label class="mt0">Suara gitar</label>
+        <div class="seg s2" id="snd" role="group" aria-label="Suara gitar">
+          <button data-v="syn">Sintesis</button><button data-v="nyl">Akustik</button>
+        </div>
+        <div class="hint" id="sndh"></div>
+      </div>
+      <div class="card">
+        <label class="mt0">Drum, bass &amp; pad</label>
+        <div class="tg col mt0">
+          <button id="pad">Pad chord: mati</button>
+          <button id="fil">Drum fill tiap 4 bar: nyala</button>
+          <button id="cin">Hitungan mundur 1 bar: nyala</button>
+        </div>
+        <div class="hint">Volume tiap kanal diatur di tab Mixer.</div>
+      </div>
+      <details class="card dtl" id="instD"><summary><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-wave"/></svg></span><span class="tt">Instrumen &amp; penyetelan halus</span><em id="instsum">Gitar</em></summary>
+        <label class="mt0">Instrumen yang kamu mainkan</label>
+        <select id="inst" aria-label="Instrumen"></select>
+        <div class="hint" id="insth"></div>
+        <label>Penyetel halus backing: <span id="tunev">0 sen</span></label>
+        <input type="range" class="rg" id="tune" min="-50" max="50" step="5" value="0" aria-label="Penyetel halus">
+        <div class="hint">Geser kalau sulingmu terdengar sedikit sumbang dengan backing. 100 sen = 1 semiton. Berlaku juga untuk hasil ekspor.</div>
+      </details>
+    </div>
+
+    <div class="pn" id="tMix">
+      <div class="card">
+        <label class="mt0">Volume</label>
+        <div class="mx" data-ch="drum"><span class="mn"><svg class="ico" aria-hidden="true"><use href="#i-drum"/></svg>Drum</span><input type="range" min="0" max="100" value="70" aria-label="Volume drum"><span class="mv">70</span><button class="mt" aria-label="Bisukan drum"><svg class="ico i-vol" aria-hidden="true"><use href="#i-vol"/></svg><svg class="ico i-mute" aria-hidden="true"><use href="#i-mute"/></svg></button></div>
+        <div class="mx" data-ch="bass"><span class="mn"><svg class="ico" aria-hidden="true"><use href="#i-bass"/></svg>Bass</span><input type="range" min="0" max="100" value="70" aria-label="Volume bass"><span class="mv">70</span><button class="mt" aria-label="Bisukan bass"><svg class="ico i-vol" aria-hidden="true"><use href="#i-vol"/></svg><svg class="ico i-mute" aria-hidden="true"><use href="#i-mute"/></svg></button></div>
+        <div class="mx" data-ch="pad"><span class="mn"><svg class="ico" aria-hidden="true"><use href="#i-wave"/></svg>Pad</span><input type="range" min="0" max="100" value="70" aria-label="Volume pad"><span class="mv">70</span><button class="mt" aria-label="Bisukan pad"><svg class="ico i-vol" aria-hidden="true"><use href="#i-vol"/></svg><svg class="ico i-mute" aria-hidden="true"><use href="#i-mute"/></svg></button></div>
+        <div class="mx" data-ch="gtr"><span class="mn"><svg class="ico" aria-hidden="true"><use href="#i-guitar"/></svg>Gitar</span><input type="range" min="0" max="100" value="70" aria-label="Volume gitar"><span class="mv">70</span><button class="mt" aria-label="Bisukan gitar"><svg class="ico i-vol" aria-hidden="true"><use href="#i-vol"/></svg><svg class="ico i-mute" aria-hidden="true"><use href="#i-mute"/></svg></button></div>
+        <div class="hint">Tombol speaker membisukan satu kanal. Untuk mendengar gitar saja, bisukan Drum, Bass, dan Pad. Pad, drum fill, dan hitungan mundur ada di tab Iringan.</div>
+      </div>
+    </div>
+
+    <div class="pn" id="tLatih">
+      <div id="lhub">
+        <div class="lgrp">Program bertahap</div>
+        <div class="lgl">
+        <button class="lrow" data-tool-open="tlProg"><i><svg class="ico" aria-hidden="true"><use href="#i-cap"/></svg></i><span><b>Latihan hari ini</b><small id="pgsum">Level dan langkah sesi harian</small></span></button>
+        </div>
+        <div class="lgrp">Chord &amp; jari</div>
+        <div class="lgl">
+        <button class="lrow" data-tool-open="tlMove"><i><svg class="ico" aria-hidden="true"><use href="#i-swap"/></svg></i><span><b>Pindah chord</b><small>Ganti dua chord makin cepat; tempo naik otomatis</small></span></button>
+        <button class="lrow" data-tool-open="tlBarre"><i><svg class="ico" aria-hidden="true"><use href="#i-ruler"/></svg></i><span><b>Latihan barre</b><small>8 chord barre: cek senar satu per satu, tahan &amp; lepas untuk stamina</small></span></button>
+        <button class="lrow" data-tool-open="tlFinger"><i><svg class="ico" aria-hidden="true"><use href="#i-hand"/></svg></i><span><b>Latihan jari 1-2-3-4</b><small>Kromatik dan spider untuk kelincahan jari</small></span></button>
+        <button class="lrow" data-tool-open="tlHammer"><i><svg class="ico" aria-hidden="true"><use href="#i-zap"/></svg></i><span><b>Hammer-on, pull-off &amp; slide</b><small>Teknik legato dengan diagram fret</small></span></button>
+        </div>
+        <div class="lgrp">Tangga nada &amp; telinga</div>
+        <div class="lgl">
+        <button class="lrow" data-tool-open="tlPenta"><i><svg class="ico" aria-hidden="true"><use href="#i-target"/></svg></i><span><b>Tangga nada pentatonik</b><small>5 posisi di fretboard, 12 nada dasar</small></span></button>
+        <button class="lrow" data-tool-open="tlEar"><i><svg class="ico" aria-hidden="true"><use href="#i-ear"/></svg></i><span><b>Latihan telinga</b><small>Tebak jenis chord, chord dalam kunci, dan nada</small></span></button>
+        </div>
+        <div class="lgrp">Alat bantu</div>
+        <div class="lgl">
+        <button class="lrow" data-tool-open="tlMetro"><i><svg class="ico" aria-hidden="true"><use href="#i-timer"/></svg></i><span><b>Metronom &amp; tap tempo</b><small>Klik ketukan murni; ketuk untuk cari tempo lagu</small></span></button>
+        <button class="lrow" data-tool-open="tlTuner"><i><svg class="ico" aria-hidden="true"><use href="#i-mic"/></svg></i><span><b>Penyetel gitar</b><small>Setel senar lewat mikrofon HP</small></span></button>
+        <button class="lrow" data-tool-open="tlLog"><i><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg></i><span><b>Catatan latihan</b><small id="lgsm">Streak, menit per hari, dan catatan</small></span></button>
+        </div>
+      </div>
+      <div class="tool" id="tlProg" hidden>
+        <button class="tbk"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg>Semua latihan</button>
+        <div id="pgbody"></div>
+      </div>
+      <div class="tool" id="tlMove" hidden>
+        <button class="tbk"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg>Semua latihan</button>
+      <div class="card">
+        <label class="mt0">Latihan pindah chord</label>
+        <div class="g2">
+          <div><label class="mt0">Chord A</label><select id="trA" aria-label="Chord A"></select></div>
+          <div><label class="mt0">Chord B</label><select id="trB" aria-label="Chord B"></select></div>
+        </div>
+        <label>Mulai dari: <span id="trfv">60 BPM</span></label>
+        <input type="range" class="rg" id="trf" min="50" max="180" step="5" value="60" aria-label="Tempo awal">
+        <label>Target: <span id="trtv">100 BPM</span></label>
+        <input type="range" class="rg" id="trt" min="50" max="180" step="5" value="100" aria-label="Tempo target">
+        <div class="g2">
+          <div><label>Bar per chord</label><select id="trb" aria-label="Bar per chord"><option value="1">1 bar</option><option value="2">2 bar</option></select></div>
+          <div><label>Naik 5 BPM tiap</label><select id="tre" aria-label="Kenaikan tempo"><option value="2">2 putaran</option><option value="4" selected>4 putaran</option><option value="8">8 putaran</option></select></div>
+        </div>
+        <div class="hint">1 putaran = A lalu B. Tempo naik otomatis sampai target. Mode ini memakai slot “Progresi sendiri” (isi lamamu dipulihkan saat mode dimatikan), mengubah instrumen ke Gitar, dan capo ke 0.</div>
+        <button class="wb" id="trgo">Mulai latihan</button>
+        <button class="wb" id="trx" hidden>Matikan mode latihan</button>
+      </div>
+      </div>
+      <div class="tool" id="tlBarre" hidden>
+        <button class="tbk"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg>Semua latihan</button>
+      <div class="card">
+        <label class="mt0">Latihan barre</label>
+        <div class="tempo">
+          <button id="brtm" aria-label="Tempo turun">−</button>
+          <div id="brtv">100 BPM</div>
+          <button id="brtp" aria-label="Tempo naik">+</button>
+        </div>
+        <div class="g2">
+          <div><label class="mt0">Chord barre</label><select id="brch" aria-label="Chord barre"></select></div>
+          <div><label class="mt0">Latihan</label><select id="brmode" aria-label="Jenis latihan barre"><option value="cek">Cek senar satu per satu</option><option value="tahan">Tahan &amp; lepas</option></select></div>
+        </div>
+        <div id="brhw" hidden>
+          <label>Lama tahan (lalu lepas 4 ketukan)</label>
+          <select id="brhold" aria-label="Lama tahan"><option value="4" selected>Tahan 4 ketukan</option><option value="8">Tahan 8 ketukan</option><option value="16">Tahan 16 ketukan</option></select>
+        </div>
+        <div class="cap" id="brnt"></div>
+        <div class="brd" id="brd"></div>
+        <div class="row t6" id="brstr"></div>
+        <div class="brb"><div id="brn">–</div><div id="brs"></div></div>
+        <div class="tg"><button id="brc" class="on">Klik ketukan: nyala</button></div>
+        <button class="wb" id="brgo">Mulai latihan barre</button>
+        <details class="adv"><summary>Cara pakai</summary><div class="hint">Barre = telunjuk menekan semua senar di satu fret. Rebahkan telunjuk dan pakai sisi tulangnya (bukan bagian lunak), taruh dekat kawat fret (bukan di atasnya), ibu jari di belakang leher kira-kira sejajar telunjuk. Tekan dengan berat lengan, bukan menjepit. “Cek senar” membunyikan senar 6 → 1 satu per satu lalu semuanya: kalau ada senar yang mati atau berdenging, geser atau putar sedikit telunjukmu dan ulangi. “Tahan &amp; lepas” melatih stamina: tekan, strum tiap ketukan, lalu lepas total 4 ketukan dan pasang lagi. Mulai pelan (±60 BPM). F = bentuk E di fret 1, Bm = bentuk A di fret 2. Untuk latihan perpindahan, pakai “Pindah chord” (mis. C ⇄ F atau Am ⇄ Bm). Bunyi ikut volume Gitar di Mixer dan tempo bersama; capo tidak berpengaruh. Latihan berhenti kalau panel ditutup, jamming dimulai, atau alat lain dinyalakan.</div></details>
+      </div>
+      </div>
+      <div class="tool" id="tlFinger" hidden>
+        <button class="tbk"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg>Semua latihan</button>
+      <div class="card">
+        <label class="mt0">Latihan jari 1-2-3-4</label>
+        <div class="tempo">
+          <button id="fgtm" aria-label="Tempo turun">−</button>
+          <div id="fgtv">100 BPM</div>
+          <button id="fgtp" aria-label="Tempo naik">+</button>
+        </div>
+        <div class="g2">
+          <div><label class="mt0">Pola</label><select id="fgpat" aria-label="Pola latihan jari"></select></div>
+          <div><label class="mt0">Mulai di fret</label><select id="fgfr" aria-label="Fret awal"></select></div>
+        </div>
+        <div class="g2">
+          <div><label>Arah</label><select id="fgdir" aria-label="Arah"><option value="0">Naik (senar 6 → 1)</option><option value="1">Turun (senar 1 → 6)</option><option value="2">Naik lalu turun</option></select></div>
+          <div><label>Kecepatan nada</label><select id="fgdiv" aria-label="Kecepatan nada"><option value="1">1 nada / ketukan</option><option value="2">2 nada / ketukan</option><option value="4">4 nada / ketukan</option></select></div>
+        </div>
+        <div class="fgb"><div id="fgn">–</div><div id="fgs"></div></div>
+        <div class="fgg" id="fgg"></div>
+        <div class="tg"><button id="fgc" class="on">Klik ketukan: nyala</button></div>
+        <button class="wb" id="fggo">Mulai latihan jari</button>
+        <details class="adv"><summary>Cara pakai</summary><div class="hint">Satu jari per fret: jari 1 di fret awal, jari 2 di fret berikutnya, dan seterusnya (3 = manis, 4 = kelingking). Baris = senar (1 di atas), kolom = fret; kotak yang menyala = nada yang sedang dibunyikan. Pola “spider” bergantian antar dua senar bersebelahan. Mulai pelan (±60 BPM), jaga jari dekat fret, lalu naikkan tempo bertahap. Bunyi ikut volume Gitar di Mixer; capo tidak berpengaruh. Latihan berhenti kalau panel ditutup, jamming dimulai, atau metronom/penyetel dinyalakan.</div></details>
+      </div>
+      </div>
+      <div class="tool" id="tlHammer" hidden>
+        <button class="tbk"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg>Semua latihan</button>
+      <div class="card">
+        <label class="mt0">Hammer-on, pull-off &amp; slide</label>
+        <div class="tempo">
+          <button id="hptm" aria-label="Tempo turun">−</button>
+          <div id="hptv">100 BPM</div>
+          <button id="hptp" aria-label="Tempo naik">+</button>
+        </div>
+        <div class="g2">
+          <div><label class="mt0">Teknik</label><select id="hptq" aria-label="Teknik"></select></div>
+          <div><label class="mt0">Senar</label><select id="hpstr" aria-label="Senar"></select></div>
+        </div>
+        <div class="g2">
+          <div><label>Nada awal</label><select id="hpfr" aria-label="Fret awal"></select></div>
+          <div><label>Jarak</label><select id="hpdist" aria-label="Jarak fret"></select></div>
+        </div>
+        <label>Kecepatan</label>
+        <select id="hpdiv" aria-label="Kecepatan figur"><option value="1">1 figur / ketukan</option><option value="2">2 figur / ketukan</option></select>
+        <div class="cap hpnt" id="hpnt"></div>
+        <div class="hpb"><div id="hpn">–</div><div id="hps"></div></div>
+        <div class="hpg" id="hpg"></div>
+        <div class="tg"><button id="hpc" class="on">Klik ketukan: nyala</button><button id="hppk">Dipetik semua: mati</button></div>
+        <button class="wb" id="hpgo">Mulai latihan teknik</button>
+        <details class="adv"><summary>Cara pakai</summary><div class="hint">Hammer-on: petik nada pertama, lalu “ketukkan” jari ke fret yang lebih tinggi dengan tenaga cukup, tanpa memetik lagi. Pull-off kebalikannya: jari di fret tinggi ditarik sedikit ke samping (seperti memetik senar) sehingga nada di fret lebih rendah berbunyi; jari untuk nada rendah harus sudah menekan sebelum menarik. Slide: petik, lalu geser jari yang sama sepanjang senar sambil tetap menekan. Trill = hammer-on dan pull-off bergantian dari satu petikan. Kolom = fret, teks kecil = jari yang dipakai (1 telunjuk … 4 kelingking, satu jari per fret); kotak menyala = nada yang sedang berbunyi. Jarak hammer-on/pull-off dibatasi 3 fret, slide sampai 5. Nyalakan “Dipetik semua” untuk membandingkan dengan semua nada dipetik. Hammer-on dan pull-off sengaja lebih lembut dari petikan, slide berupa luncuran mulus (di mode Akustik, satu sampel yang nadanya digeser). Mulai pelan (±60 BPM). Bunyi ikut volume Gitar di Mixer dan tempo bersama; capo tidak berpengaruh. Latihan berhenti kalau panel ditutup, jamming dimulai, atau metronom/latihan jari/tangga nada/penyetel dinyalakan.</div></details>
+      </div>
+      </div>
+      <div class="tool" id="tlPenta" hidden>
+        <button class="tbk"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg>Semua latihan</button>
+      <div class="card">
+        <label class="mt0">Tangga nada pentatonik</label>
+        <div class="tempo">
+          <button id="pstm" aria-label="Tempo turun">−</button>
+          <div id="pstv">100 BPM</div>
+          <button id="pstp" aria-label="Tempo naik">+</button>
+        </div>
+        <div class="g2">
+          <div><label class="mt0">Nada dasar</label><select id="psroot" aria-label="Nada dasar"></select></div>
+          <div><label class="mt0">Jenis</label><select id="pstype" aria-label="Jenis tangga nada"></select></div>
+        </div>
+        <div class="g2">
+          <div><label>Posisi</label><select id="pspos" aria-label="Posisi di fretboard"></select></div>
+          <div><label>Arah</label><select id="psdir" aria-label="Arah"><option value="0">Naik</option><option value="1">Turun</option><option value="2">Naik lalu turun</option></select></div>
+        </div>
+        <label>Kecepatan nada</label>
+        <select id="psdiv" aria-label="Kecepatan nada"><option value="1">1 nada / ketukan</option><option value="2">2 nada / ketukan</option></select>
+        <div class="cap" id="psnt"></div>
+        <div class="psb"><div id="psn">–</div><div id="pss"></div></div>
+        <div class="psg" id="psg"></div>
+        <div class="tg"><button id="psclk" class="on">Klik ketukan: nyala</button></div>
+        <button class="wb" id="psgo">Mainkan tangga nada</button>
+        <details class="adv"><summary>Cara pakai</summary><div class="hint">Pentatonik = 5 nada per oktaf, dan di fretboard membentuk 5 “kotak” (posisi) yang saling menyambung. Posisi 1 dimulai dari nada dasar di senar 6, posisi 2–5 bergeser ke atas ke nada skala berikutnya. Baris = senar (1 di atas), kolom = fret (angka di atas diagram); tiap senar berisi 2 nada, dan kotak berwarna oranye = nada dasar. Minor dipakai untuk rock/blues, mayor untuk nuansa country/pop. Cobalah mainkan di atas jamming: pilih nada dasar yang sama dengan kunci (minor pentatonik cocok di atas chord minor, atau di kunci mayor relatifnya). Bunyi ikut volume Gitar di Mixer dan tempo bersama; capo tidak berpengaruh. Latihan berhenti kalau panel ditutup, jamming dimulai, atau metronom/latihan jari/penyetel dinyalakan.</div></details>
+      </div>
+      </div>
+      <div class="tool" id="tlEar" hidden>
+        <button class="tbk"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg>Semua latihan</button>
+      <div class="card">
+        <label class="mt0">Latihan telinga</label>
+        <div class="g2">
+          <div><label class="mt0">Latihan</label><select id="eamode" aria-label="Jenis latihan telinga"><option value="q">Tebak jenis chord</option><option value="d">Tebak chord dalam kunci</option><option value="n">Tebak nada (do re mi)</option></select></div>
+          <div><label class="mt0">Tingkat</label><select id="ealvl" aria-label="Tingkat kesulitan"><option value="0">Mudah</option><option value="1">Sedang</option><option value="2">Sulit</option></select></div>
+        </div>
+        <div class="cap" id="eacap"></div>
+        <div class="eab"><div id="ean">?</div><div id="eas"></div></div>
+        <div class="tg"><button id="eapl">▶ Mulai soal</button><button id="eaky" hidden>Dengar kunci lagi</button></div>
+        <div class="pal" id="eaopt"></div>
+        <button class="wb" id="eanx" hidden>Soal berikutnya</button>
+        <div class="easc" id="easc"></div>
+        <details class="adv"><summary>Cara pakai</summary><div class="hint">Kunci dipilih acak di tiap soal, jadi kamu melatih “rasa” chord dan nada, bukan menghafal bunyi satu chord. Bunyi gitar sintesis ikut volume Gitar di Mixer (jangan dibisukan). Tingkat naik = pilihan jawaban bertambah. Skor dan beruntun hanya untuk sesi ini dan di-reset kalau latihan atau tingkat diganti.</div></details>
+      </div>
+      </div>
+      <div class="tool" id="tlMetro" hidden>
+        <button class="tbk"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg>Semua latihan</button>
+      <div class="card">
+        <label class="mt0">Metronom &amp; tap tempo</label>
+        <div class="tempo">
+          <button id="mtm" aria-label="Tempo turun">−</button>
+          <div id="mtv">100 BPM</div>
+          <button id="mtp" aria-label="Tempo naik">+</button>
+        </div>
+        <div class="g2">
+          <div><label class="mt0">Ketukan per bar</label><select id="mtb" aria-label="Ketukan per bar"><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="6">6</option></select></div>
+          <div><label class="mt0">Klik</label><select id="mts" aria-label="Pembagian klik"><option value="1" selected>Tiap ketukan</option><option value="2">Tiap setengah ketukan (&amp;)</option></select></div>
+        </div>
+        <div class="mtd" id="mtd"></div>
+        <button class="wb" id="mtgo">Mulai metronom</button>
+        <button class="wb" id="mtap">Ketuk tempo</button>
+        <div class="hint" id="mtst">Ketuk tombol “Ketuk tempo” sesuai irama lagu (minimal 2 kali). Tempo diambil dari rata-rata ketukan terakhir dan langsung dipakai di jamming juga. Rentang 50–180 BPM. Metronom berhenti kalau panel ditutup atau jamming dimulai.</div>
+      </div>
+      </div>
+      <div class="tool" id="tlTuner" hidden>
+        <button class="tbk"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg>Semua latihan</button>
+      <div class="card">
+        <label class="mt0">Penyetel gitar (mikrofon)</label>
+        <div id="tnote">–</div>
+        <div class="hint tstr" id="tstr"></div>
+        <div class="tmeter"><i class="tmk" id="tmk"></i></div>
+        <div id="tcents">Mikrofon mati</div>
+        <div class="row t6" id="t6"></div>
+        <button class="wb" id="tgo">Nyalakan mikrofon</button>
+        <div class="hint" id="tst">Setelan standar: E A D G B E (senar 6 → 1). Petik satu senar, biarkan berdenging, dekatkan HP ke gitar. Perlu HTTPS atau localhost; audio tidak dikirim ke mana pun.</div>
+      </div>
+      </div>
+      <div class="tool" id="tlLog" hidden>
+        <button class="tbk"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg>Semua latihan</button>
+      <div class="card">
+        <label class="mt0">Catatan latihan harian</label>
+        <div class="lgh"><div id="lgst">🔥 0 hari</div><div id="lgsub"></div></div>
+        <div class="lgbar" id="lgbar"><i id="lgfill"></i></div>
+        <div class="lgw" id="lgw"></div>
+        <div class="lgs" id="lgs"></div>
+        <label>Hari ini</label>
+        <div id="lgby"></div>
+        <label>Target harian</label>
+        <select id="lggoal" aria-label="Target harian"></select>
+        <label>Catatan hari ini</label>
+        <div class="svr"><input id="lgnote" placeholder="Mis. barre F masih mati di senar 2" maxlength="80" autocomplete="off"><button id="lgns">Simpan</button></div>
+        <div id="lgnl"></div>
+        <button class="wb" id="lgrs">Hapus semua catatan</button>
+        <details class="adv"><summary>Cara pakai</summary><div class="hint">Waktu latihan dihitung otomatis selama jamming, metronom, latihan jari, tangga nada, teknik, dan barre berjalan dan layar terbuka (penyetel tidak dihitung). Tiap jawaban latihan telinga dihitung 20 detik. Hari “berlatih” = mencapai target menit; streak = jumlah hari berturut-turut, dan hari ini belum memutus streak sebelum hari berganti. Catatan disimpan di browser perangkat ini saja.</div></details>
+      </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<script src="lame.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/dasar.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/play.js"></script>
+<script src="js/ekspor.js"></script>
+<script src="js/panel.js"></script>
+<script src="js/gitar.js"></script>
+<script src="js/pindah.js"></script>
+<script src="js/tuner-metro.js"></script>
+<script src="js/jari-penta.js"></script>
+<script src="js/hammer-barre.js"></script>
+<script src="js/telinga-catatan.js"></script>
+<script src="js/riff.js"></script>
+<script src="js/program.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
