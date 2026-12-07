@@ -240,7 +240,7 @@ g('lyEar').onclick=()=>{
 };
 if(window.DENGAR){
   DENGAR.onstatus=s=>{earSt=s;paintCapo()};
-  try{earOn=localStorage.getItem(KE)==='1'}catch(e){}
+  try{const sv=localStorage.getItem(KE);earOn=sv===null?true:sv==='1'}catch(e){earOn=true} /* default NYALA; kalau pernah dimatikan manual, pilihan itu diingat */
   DENGAR.enable(earOn);
 }
 paintEar();
