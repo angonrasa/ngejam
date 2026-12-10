@@ -5,7 +5,7 @@
 const g=id=>document.getElementById(id);
 if(!g('lyv')||!window.LIRIK)return;
 const KP='tj-lirik-pick',KS='tj-lirik-speeds',KZ='tj-lirik-size',KC='tj-lirik-capo',KT='tj-lirik-trans',KE='tj-lirik-dengar',BAR=3; /* kecepatan disimpan PER LAGU (nama lagu -> pengali); 1.0× = 3 detik per bar */
-let sess=null,offT=0,fz=24,lines=[],durs=[],P=0,run=false,last=0,raf=0,speed=1,lastNow=-1,cur='',spd={},cap=0,cpo={},tr=0,trs={},curP=null,curBy='',curI=-1,lpT=0,lp=0,lpO=0,edM=null,earOn=false,earSt='off',fmP=null,fmT=0,fmV=[],hb=null,hT=0,mks=[],stk=[];
+let sess=null,offT=0,fz=24,lines=[],durs=[],P=0,run=false,last=0,raf=0,speed=1,lastNow=-1,cur='',spd={},cap=0,cpo={},tr=0,trs={},curP=null,curBy='',curI=-1,lpT=0,lp=0,lpO=0,edM=null,earOn=false,earSt='off',fmP=null,fmT=0,fmV=[],hb=null,hT=0,mks=[],stk=[],jc=0; /* jc: bertambah tiap gulir dipindah (penanda/ketuk baris), dibaca pendengar chord */
 try{const v=JSON.parse(localStorage.getItem(KC)||'{}');if(v&&typeof v==='object')cpo=v}catch(e){}
 try{const v=JSON.parse(localStorage.getItem(KT)||'{}');if(v&&typeof v==='object')trs=v}catch(e){}
 try{const v=JSON.parse(localStorage.getItem(KS)||'{}');if(v&&typeof v==='object')spd=v}catch(e){}
@@ -40,10 +40,22 @@ function show(i){
   paintBody();paintCapo();
   calcDurs();
 }
+/* baris riff = baris chord TANPA lirik di bagian yang judulnya memuat "riff". Isinya nada, bukan chord: gulir jalan menurut waktu dan
+   pendengar chord diistirahatkan. Lama per baris 2 bar; bisa diatur lewat judul, mis. "Verse - Riff 4 bar". */
+let riff=[];
+/* baris riff ditampilkan rapat: nada berderet, tanpa ruang kosong tempat lirik */
+document.head.insertAdjacentHTML('beforeend','<style>#lyBody .lln.riff{display:flex;flex-wrap:wrap;column-gap:.6em;row-gap:0;margin:0 0 .4em;padding-top:0;padding-bottom:0;line-height:1.5}#lyBody .lln.riff .cw{margin:0;padding:0;min-width:0}#lyBody .lln.riff .cw i{display:none}</style>');
 function calcDurs(){
-  const cn=[];curP.secs.forEach(s=>s.lines.forEach(l=>{if(l.k==='gap')return;cn.push(l.seg.filter(x=>x.c).length)}));
+  const cn=[],rb=[];riff=[];
+  curP.secs.forEach(s=>{
+    const isR=/riff/i.test(s.label),m=/(\d+)\s*bar/i.exec(s.label),bar=m?Math.max(1,Math.min(16,+m[1])):2;
+    s.lines.forEach(l=>{if(l.k==='gap')return;const tx=(l.seg||[]).map(x=>x.t||'').join('').trim(),r=isR&&(l.seg||[]).some(x=>x.c)&&(!tx||/^\(.*\)$/.test(tx)); /* catatan dalam kurung bukan lirik */
+   riff.push(r);rb.push(bar);cn.push((l.seg||[]).filter(x=>x.c).length)});
+  });
+  lines.forEach((el,k)=>el.classList.toggle('riff',!!riff[k]));
+  fmP=null; /* peta chord untuk pendengar dibangun ulang */
   /* baris tanpa chord ("Instrumental", catatan) hanya setengah bar supaya gulir awal tidak terasa diam; kalau lagunya sama sekali tanpa chord, semua baris tetap 1 bar */
-  const anyC=cn.some(n=>n>0);durs=cn.map(n=>n?n:(anyC?.5:1));
+  const anyC=cn.some(n=>n>0);durs=cn.map((n,i)=>riff[i]?rb[i]:n?n:(anyC?.5:1));
   /* penanda ulang bagian: peta nomor baris -> tujuan lompat; tumpukan kembalian dikosongkan */
   mks=[];stk=[];LIRIK.marks(curP).forEach(m=>{if(m.ok)mks[m.idx]=m});
 }
@@ -52,7 +64,7 @@ function paintBody(){
   clearHeard();
   g('lyBody').innerHTML=(curBy?'<div class="kry kry-ly">Karya Angonrasa</div>':'')+LIRIK.render(curP,cap,tr);
   lines=[].slice.call(g('lyBody').querySelectorAll('.lln'));
-  lines.forEach((el,k)=>{el.dataset.i=k});
+  lines.forEach((el,k)=>{el.dataset.i=k;el.classList.toggle('riff',!!riff[k])});
   lastNow=-1;if(lines.length&&P>0)pos();
 }
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -108,7 +120,7 @@ function frame(ts){
   if(!(P>=0))P=0;
   const i=Math.max(0,Math.min(lines.length-1,Math.floor(P)));
   P+=dt/((durs[i]||1)*barSec()/speed);
-  {const r=LIRIK.follow(P,i,mks,stk);if(r.jumped){dirt();P=r.P;lastNow=-1}} /* kecepatan rekaman tidak lagi sebanding dengan lagu satu kali putar */
+  {const r=LIRIK.follow(P,i,mks,stk);if(r.jumped){dirt();P=r.P;lastNow=-1;jc++}} /* kecepatan rekaman tidak lagi sebanding dengan lagu satu kali putar */
   if(P>=lines.length){
     P=lines.length;pos();
     /* lirik habis tapi mic masih mendengarkan saat merekam: gulir menunggu di akhir (tidak berhenti), siapa tahu lagu kembali ke reff */
@@ -159,7 +171,7 @@ g('lyPl').onclick=()=>{dirt();setSpeed(speed+.1)};
 /* sentuh/geser layar = gitaris mau lihat sendiri: jeda gulir otomatis; ketuk baris = lompat ke baris itu dan lanjut */
 g('lyv').addEventListener('touchstart',()=>{dirt();if(run)stop()},{passive:true});
 g('lyv').addEventListener('wheel',()=>{dirt();if(run)stop()},{passive:true});
-g('lyv').onclick=e=>{if(Date.now()-lp<700){lp=0;return}const l=e.target.closest('.lln');if(!l)return;dirt();stk=[];P=+l.dataset.i;lastNow=-1;pos();go()};
+g('lyv').onclick=e=>{if(Date.now()-lp<700){lp=0;return}const l=e.target.closest('.lln');if(!l)return;dirt();stk=[];P=+l.dataset.i;lastNow=-1;jc++;pos();go()};
 
 /* saran capo: capo (0-7) yang membuat paling banyak chord berbentuk terbuka, dihitung dengan kunci yang sedang dipakai */
 let sugV=0;
@@ -212,7 +224,7 @@ g('lyv').addEventListener('contextmenu',e=>{if(chB(e))e.preventDefault()});
 function fmap(){
   if(fmP!==curP||fmT!==tr){
     fmP=curP;fmT=tr;fmV=[];
-    if(curP)curP.secs.forEach(s=>s.lines.forEach(l=>{if(l.k==='gap')return;fmV.push(l.seg.filter(x=>x.c).map(x=>LIRIK.shape(x.c,-tr)))}));
+    if(curP)curP.secs.forEach(s=>s.lines.forEach(l=>{if(l.k==='gap')return;fmV.push(riff[fmV.length]?[]:l.seg.filter(x=>x.c).map(x=>LIRIK.shape(x.c,-tr)))}));
   }
   return fmV;
 }
@@ -225,15 +237,16 @@ function markHeard(i,k){
   clearTimeout(hT);hT=setTimeout(clearHeard,700);
 }
 window.LYFOLLOW={
-  state:()=>({run,P,sound:fmap()}),
+  state:()=>({run:run&&!riff[Math.floor(P)],P,jc,sound:fmap()}), /* di baris riff pendengar di-reset */
   heard:markHeard,
   jump:t=>{
     if(!run||!lines.length||!(t>=0))return;
-    dirt();stk=[];P=Math.max(0,Math.min(lines.length-.001,t));lastNow=-1;pos();
+    dirt();stk=[];P=Math.max(0,Math.min(lines.length-.001,t));lastNow=-1;jc++;pos();
     const sc=lines[Math.floor(P)].closest('.lsec'),lb=sc&&sc.querySelector('.llab');
     toast(lb&&lb.textContent.trim()?'Kembali ke '+lb.textContent.trim():'Gulir pindah ke bagian yang kamu mainkan');
   },
-  nudge:t=>{if(!run||!lines.length||!(t>=0))return;dirt();const dl=Math.max(-1.2,Math.min(1.2,(t-P)*.7)); /* satu geseran maksimal 1,2 baris: koreksi bertahap, bukan loncat */
+  nudge:t=>{if(!run||!lines.length||!(t>=0))return;dirt();for(let j=Math.floor(Math.min(P,t));j<=Math.floor(Math.max(P,t));j++)if(riff[j])return; /* jangan melompati riff */
+    const dl=Math.max(-1.2,Math.min(1.2,(t-P)*.7)); /* satu geseran maksimal 1,2 baris: koreksi bertahap, bukan loncat */
     P=Math.max(0,Math.min(lines.length-.001,P+dl));lastNow=-1;pos()}
 };
 function paintEar(){const b=g('lyEar');b.textContent=earOn?'Nyala':'Mati';b.setAttribute('aria-pressed',String(earOn));paintCapo()}

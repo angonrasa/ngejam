@@ -60,8 +60,9 @@ function chromaFrom(db,sr,fft){
    Posisi gulir hanya dipakai untuk menentukan titik awal, dan setelah gulir dipindah (ketuk baris, penanda ulang). */
 function core(tickMs){
   const T=tickMs||120,JUMP=1.5,LOST=Math.round(6000/T); /* JUMP: gulir berpindah sejauh ini dalam satu frame = dipindah dari luar. LOST: ±6 dtk tidak ada yang cocok = cari titik awal lagi */
-  let cs=null,ent=[],anchor=-1,lastP=null,pend=-1,prun=0,nopick=0,hv=null,cd=0,dbg={why:'-'};
+  let cs=null,ent=[],anchor=-1,lastP=null,lastJ=null,tight=false,pend=-1,prun=0,nopick=0,hv=null,cd=0,dbg={why:'-'};
   const forget=()=>{anchor=-1;pend=-1;prun=0;nopick=0};
+  /* setelah gulir dipindah, bunyi di mic masih sisa chord terakhir di posisi LAMA: cari titik awal hanya di baris tujuan (bukan baris-baris di bawahnya), sampai ada yang cocok */
   /* peta seluruh chord lagu: ent[f] = chord ke-f (urut dari atas) */
   function prep(snd){
     if(cs===snd)return;
@@ -82,6 +83,8 @@ function core(tickMs){
       if(!st||!st.run||!st.sound||!st.sound.length){forget();lastP=null;return null}
       prep(st.sound);
       if(lastP!=null&&Math.abs(st.P-lastP)>JUMP)forget();
+      if(st.jc!==undefined&&lastJ!==null&&st.jc!==lastJ){forget();tight=true} /* gulir dipindah (penanda ulang/ketuk baris), walau jaraknya dekat: cari titik awal lagi */
+      lastJ=st.jc===undefined?null:st.jc;
       lastP=st.P;
       if(!fr.chroma||!(fr.rms>.005)){pend=-1;prun=0;dbg={why:'sepi (rms<.005)',rms:fr.rms};return null}
       if(!ent.length)return null;
@@ -94,11 +97,11 @@ function core(tickMs){
         /* titik awal: chord yang cocok, paling dekat dengan posisi gulir */
         const P=st.P,dist=e=>P<e.pos?e.pos-P:P>=e.end?P-e.end:0;
         let b=null;
-        ent.forEach(e=>{if(e.i<Math.floor(P-1)||e.i>P+2)return;const v=sc(e.q);if(!ok(v))return;
+        ent.forEach(e=>{if(tight?e.i!==Math.floor(P):(e.i<Math.floor(P-1)||e.i>P+2))return;const v=sc(e.q);if(!ok(v))return;
           if(!b||v>b.v+.03||(v>b.v-.03&&dist(e)<dist(b.e)))b={e,v}});
         if(!b){pend=-1;prun=0;dbg={why:'cari: tak ada chord cocok',rms:fr.rms,all};return null}
         if(!vote(b.e.f,3)){dbg={why:'cari: bukti '+prun+'/3',rms:fr.rms,s:b.v};return null}
-        anchor=b.e.f;pend=-1;prun=0;s=b.v;
+        anchor=b.e.f;pend=-1;prun=0;s=b.v;tight=false;
       }else{
         const cur=ent[anchor],n1=after(anchor),n2=n1<0?-1:after(n1);
         const s0=sc(cur.q),s1=n1<0?0:sc(ent[n1].q),s2=n2<0||ent[n2].key===cur.key?0:sc(ent[n2].q);
@@ -120,7 +123,7 @@ function core(tickMs){
     },
     heard(){return hv},
     dbg(){return dbg},
-    reset(){forget();lastP=null;hv=null;cd=0;cs=null}
+    reset(){forget();tight=false;lastP=null;lastJ=null;hv=null;cd=0;cs=null}
   };
 }
 

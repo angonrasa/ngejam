@@ -139,20 +139,24 @@ function nm(t){
    kalau tidak ada di atas, yang pertama di bawahnya. Bagian yang memuat penanda itu sendiri tidak dipakai. start/end = rentang baris tujuan, ret = baris setelah penanda. */
 function marks(p){
   const secs=[],mk=[];let idx=0;
-  p.secs.forEach(s=>{const st=idx;s.lines.forEach(l=>{if(l.k==='gap')return;if(l.k==='mk')mk.push({idx,t:l.t,n:l.n});idx++});secs.push({label:s.label,start:st,end:idx})});
+  p.secs.forEach(s=>{const st=idx;s.lines.forEach(l=>{if(l.k==='gap')return;if(l.k==='mk')mk.push({idx,t:l.t,n:l.n,own:s.label,os:st});idx++});secs.push({label:s.label,start:st,end:idx})});
   return mk.map(m=>{
     const tn=nm(m.t),c=secs.filter(s=>s.label&&s.end>s.start&&!(s.start<=m.idx&&m.idx<s.end)&&(nm(s.label)===tn||nm(s.label).startsWith(tn+' ')));
+    /* penanda di dalam bagiannya sendiri (nama sama) = ulang bagian itu, dari awalnya sampai sebelum penanda */
+    const on=m.own?nm(m.own):'';
+    if(on&&m.idx>m.os&&(on===tn||(!c.length&&on.startsWith(tn+' '))))return{idx:m.idx,t:m.t,n:m.n,ok:true,start:m.os,end:m.idx,ret:m.idx+1};
     const up=c.filter(s=>s.end<=m.idx).sort((a,b)=>b.start-a.start)[0],dn=c.filter(s=>s.start>m.idx).sort((a,b)=>a.start-b.start)[0],t=up||dn;
     return{idx:m.idx,t:m.t,n:m.n,ok:!!t,start:t?t.start:0,end:t?t.end:0,ret:m.idx+1};
   });
 }
-/* satu langkah gulir: P = posisi setelah maju, i = baris sebelum maju, mks = {idx: penanda}, stk = tumpukan kembalian (dimutasi).
-   Sampai di akhir baris penanda -> lompat ke awal tujuan; sampai di akhir tujuan -> ulang (kalau n>1) atau kembali ke baris setelah penanda. Kedalaman dibatasi 4 supaya penanda saling-lompat tidak berputar selamanya. */
+/* satu langkah gulir: P = posisi setelah maju, i = baris sebelum maju (tidak dipakai lagi, dipertahankan agar pemanggil tidak berubah), mks = {idx: penanda}, stk = tumpukan kembalian (dimutasi).
+   Begitu gulir TIBA di baris penanda -> langsung lompat ke awal tujuan (baris penanda tidak ditunggu: gitaris sudah memainkan chord terakhir bagian itu dan lanjut ke bagian tujuan).
+   Sampai di akhir tujuan -> ulang (kalau n>1) atau kembali ke baris setelah penanda. Kedalaman dibatasi 4 supaya penanda saling-lompat tidak berputar selamanya. */
 function follow(P,i,mks,stk){
-  const m=mks[i];
-  if(m&&P>=i+1&&stk.length<4){stk.push({ret:m.ret,start:m.start,end:m.end,left:m.n});return{P:m.start,jumped:true}}
   const sk=stk[stk.length-1];
   if(sk&&P>=sk.end){if(sk.left>1){sk.left--;return{P:sk.start,jumped:true}}stk.pop();return{P:sk.ret,jumped:true}}
+  const m=mks[Math.floor(P)];
+  if(m&&stk.length<4){stk.push({ret:m.ret,start:m.start,end:m.end,left:m.n});return{P:m.start,jumped:true}}
   return{P,jumped:false};
 }
 
