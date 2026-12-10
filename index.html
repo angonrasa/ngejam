@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0a0a0c">
 <title>Teman Jamming</title>
 <script>try{var a=localStorage.getItem("tj-accent");if(a)document.documentElement.dataset.accent=a}catch(e){}</script>
-<link rel="stylesheet" href="teman-jamming.css?v=2">
+<link rel="stylesheet" href="style/teman-jamming.css?v=5">
 </head>
 <body data-mode="rekam">
 <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
@@ -47,7 +47,7 @@
 
 <div class="lyr rk-only" id="lyr">
   <select id="lrPick" aria-label="Pilih lagu"></select>
-  <div class="lyv" id="lyv"><div class="lycapo" id="lyCapo" hidden><span id="lyBE" hidden>Mendengar</span><span id="lyBT" hidden>Kunci</span><span id="lyBC" hidden>Capo</span></div><div id="lyBody"></div><div class="lysp"></div></div>
+  <div class="lyv" id="lyv"><div class="lycapo" id="lyCapo" hidden><span id="lyBE" hidden>● Scroll cerdas</span><span id="lyBT" hidden>Kunci</span><span id="lyBC" hidden>Capo</span></div><div id="lyBody"></div><div class="lysp"></div></div>
   <div class="lyset" id="lySet" hidden>
     <div class="lyrow"><span>Huruf</span><div><button type="button" id="fzM" aria-label="Huruf lebih kecil"><span class="fa s">A</span></button><button type="button" id="fzP" aria-label="Huruf lebih besar"><span class="fa">A</span></button></div></div>
     <div class="lyrow"><span>Ubah kunci<button type="button" class="lyq" data-h="hTr" aria-expanded="false" aria-label="Penjelasan ubah kunci">?</button></span><div><button type="button" id="trM" aria-label="Kunci turun satu semitone">−</button><b id="trV">Asli</b><button type="button" id="trP" aria-label="Kunci naik satu semitone">+</button></div></div>
@@ -60,7 +60,7 @@
     <button type="button" id="lyReset" class="lyrst" hidden>Atur ulang kunci dan capo</button>
     <div class="lyhint">Salah chord? Tahan chord di lirik untuk memperbaikinya.</div>
     <div class="lyrow"><span>Ikuti permainan<button type="button" class="lyq" data-h="hEar" aria-expanded="false" aria-label="Penjelasan ikuti permainan">?</button></span><div><button type="button" id="lyEar" aria-pressed="false">Mati</button></div></div>
-    <div class="lyhint" id="hEar" hidden>Saat merekam, mic mendengarkan chord yang kamu mainkan dan menggeser lirik kalau gulir tertinggal atau kecepatan. Gulir waktu tetap jalan; kalau mic tidak mendengar jelas, tidak ada yang berubah. Paling cocok untuk gitar yang dekat mic. Iringan lewat speaker ikut terdengar mic.</div>
+    <div class="lyhint" id="hEar" hidden>Saat gulir jalan (rekam maupun hanya play), mic mendengarkan chord yang kamu mainkan dan menggeser lirik kalau gulir tertinggal atau kecepatan. Gulir waktu tetap jalan; kalau mic tidak mendengar jelas, tidak ada yang berubah. Paling cocok untuk gitar yang dekat mic. Iringan lewat speaker ikut terdengar mic.</div>
     <div class="lyrow tmp"><span>Tempo</span><div><button type="button" id="lyT5m" aria-label="Tempo turun 5">−5</button><button type="button" id="lyT1m" aria-label="Tempo turun 1">−</button><b id="lyTv">100 BPM</b><button type="button" id="lyT1p" aria-label="Tempo naik 1">+</button><button type="button" id="lyT5p" aria-label="Tempo naik 5">+5</button></div></div>
   </div>
   <div class="lyed" id="lyEd" hidden>
@@ -165,6 +165,7 @@
       <div class="card">
         <label class="mt0">Tempel lagu</label>
         <input id="lrName" class="lrin" placeholder="Judul lagu" maxlength="40" autocomplete="off">
+        <label class="lrby"><input type="checkbox" id="lrBy"> Karya Angonrasa (diberi pita ✦)</label>
         <textarea id="lrRaw" class="lrin" rows="8" spellcheck="false" placeholder="Tempel chord di atas lirik, contoh:&#10;Verse 1&#10;C        G&#10;Lirik baris pertama"></textarea>
         <div class="hint" id="lrStat"></div>
         <div class="svr"><button type="button" id="lrMk">↺ Sisipkan penanda ulang bagian</button></div>
@@ -626,7 +627,7 @@
   </div>
 </section>
 
-<script src="lame.min.js"></script>
+<script src="lib/lame.min.js"></script>
 <script src="js/data.js"></script>
 <script src="js/dasar.js"></script>
 <script src="js/audio.js"></script>

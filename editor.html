@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta name="theme-color" content="#0a0a0c">
+<title>Editor Lagu</title>
+<link rel="stylesheet" href="style/editor.css">
+</head>
+<body>
+
+<section id="vList">
+  <header class="top"><h1>Koleksi lagu</h1><button id="newSong" class="gold">Lagu baru</button></header>
+  <p class="mut" id="mode">Memeriksa server…</p>
+  <input id="q" type="search" placeholder="Cari judul, penyanyi, atau lirik" autocomplete="off" aria-label="Cari lagu">
+  <div class="row"><select id="fFile" aria-label="Berkas"></select><button id="newFile">Berkas baru</button></div>
+  <p class="mut" id="count"></p>
+  <div id="songs"></div>
+</section>
+
+<section id="vEdit" hidden>
+  <header class="top bar">
+    <button id="back" aria-label="Kembali ke koleksi">‹</button>
+    <input id="title" class="judul" maxlength="40" placeholder="Judul lagu" autocomplete="off" aria-label="Judul lagu">
+    <button id="save" class="gold">Simpan</button>
+  </header>
+  <div class="tools">
+    <div class="tabs" role="tablist"><button data-tab="susun">Susun</button><button data-tab="teks">Teks</button><button data-tab="lihat">Pratinjau</button></div>
+    <button id="undo" aria-label="Urungkan">↶</button><button id="redo" aria-label="Ulangi">↷</button>
+  </div>
+  <details id="info"><summary id="infoSum">Info lagu</summary>
+    <label>Penyanyi atau pencipta<input id="artis" maxlength="60" autocomplete="off"></label>
+    <label>Simpan di berkas<select id="eFile"></select></label>
+    <label class="chk"><input type="checkbox" id="ori"> Lagu ori (Karya Angonrasa)</label>
+    <div class="row">
+      <label>Capo<input id="capo" type="number" min="0" max="7"></label>
+      <label>Kunci di app<input id="tr" type="number" min="-6" max="6"></label>
+      <label>Kecepatan<input id="spd" type="number" min="0.4" max="3" step="0.1"></label>
+    </div>
+    <div class="row"><button id="down">Chord turun ½</button><button id="up">Chord naik ½</button></div>
+    <button id="del" class="danger">Hapus lagu ini</button>
+  </details>
+
+  <div id="tSusun">
+    <div id="blocks"></div>
+    <div class="addsec"><span>Tambah bagian</span><div id="addSec"></div></div>
+  </div>
+  <div id="tTeks" hidden>
+    <p class="mut">Tempel lagu dari mana saja (chord di baris sendiri, di atas lirik), lalu pindah ke Susun.</p>
+    <textarea id="raw" spellcheck="false" autocapitalize="off" placeholder="[Verse 1]&#10;Am          F&#10;Lirik baris pertama"></textarea>
+  </div>
+  <div id="tLihat" hidden><div id="prev"></div></div>
+</section>
+
+<dialog id="sheet"><div id="sheetBody"></div></dialog>
+<div id="msg" role="status"></div>
+
+<script src="js/lirik.js"></script>
+<script src="js/editor.js"></script>
+</body>
+</html>

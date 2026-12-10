@@ -100,7 +100,7 @@ async function addMod(code){
 }
 
 /* ---------- state ---------- */
-let on=false,starting=false,stream=null,N=null,gateOpen=true,raf=0,wake=null,calibUntil=0,calibMax=-90,calPh=0,calT=0,hasProf=false;
+let on=false,starting=false,stream=null,N=null,gateOpen=true,raf=0,calibUntil=0,calibMax=-90,calPh=0,calT=0,hasProf=false;
 /* rekaman disimpan sebagai potongan Blob ±4 detik (browser boleh menaruhnya di luar heap JS), bukan satu array besar */
 let rec=false,finalizing=false,finT=0,stopMsg='',segs=[],pend=[],pendLen=0,recLen=0,recRate=44100,outUrl=null,outBlob=null,busy=false;
 let armed=false,armT=0,counting=false,cntT=0,idleT=0;
@@ -343,8 +343,8 @@ function finishCalib(){
 }
 
 /* ---------- layar tetap menyala selama mic hidup ---------- */
-async function getWake(){try{if(on&&'wakeLock' in navigator&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null})}}catch(e){wake=null}}
-function dropWake(){try{wake&&wake.release()}catch(e){}wake=null}
+function getWake(){if(on)Nyala.set('rekam',true)}
+function dropWake(){Nyala.set('rekam',false)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){getWake();if(on&&ctx&&ctx.state!=='running')ctx.resume().catch(()=>{})}});
 
 /* ---------- rekam ---------- */

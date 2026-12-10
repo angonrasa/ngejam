@@ -139,3 +139,42 @@ function renderStatic(){
 function updSum(){$('sum').textContent='Kunci '+NOTES[+keyEl.value]+' · '+GEN[genEl.value].n+(inst?' · '+SUL[inst].s:capo?' · Capo '+capo:'')+(BL!==8?' · '+METERS[BL]:'')}
 function renderDots(){const e=document.querySelector('.dots');if(e)e.innerHTML='<div class="dot"></div>'.repeat(Math.ceil(BL/2))}
 function setBpm(v){bpm=Math.max(50,Math.min(180,v));bpmEl.value=bpm;$('bpmv').textContent=bpm+' BPM';$('mtv').textContent=bpm+' BPM';$('fgtv').textContent=bpm+' BPM';$('pstv').textContent=bpm+' BPM';$('hptv').textContent=bpm+' BPM';$('brtv').textContent=bpm+' BPM'}
+
+/* ---------- layar tetap menyala (satu pengatur untuk semua) ----------
+   Nyala.set('jam'|'rekam'|'gulir'|'putar', true/false). Layar dijaga selama ada yang aktif,
+   plus TAHAN setelah semuanya berhenti (jeda sebentar tidak membuat layar mati). */
+const Nyala=(()=>{
+  const TAHAN=3*60*1000,aktif=new Set();
+  let kunci=null,minta=false,tunda=0,tahan=false,dikabari=false;
+  const perlu=()=>aktif.size>0||tahan;
+  const tulis=t=>{const e=document.getElementById('wlst');if(e)e.textContent=t};
+  const gagal=t=>{tulis(t);if(!dikabari&&typeof toast==='function'){dikabari=true;toast(t)}};
+  async function ambil(){
+    if(kunci||minta||!perlu()||document.visibilityState!=='visible')return;
+    if(!('wakeLock' in navigator)){gagal('Browser ini tidak bisa menahan layar tetap menyala');return}
+    minta=true;
+    try{
+      const k=await navigator.wakeLock.request('screen');
+      if(!perlu())k.release().catch(()=>{});
+      else{
+        kunci=k;tulis('🔆 Layar tetap menyala');
+        k.addEventListener('release',()=>{if(kunci===k){kunci=null;tulis('')}});
+      }
+    }catch(e){gagal('Layar tidak bisa ditahan menyala (cek mode hemat daya)')}
+    minta=false;
+  }
+  function lepas(){const k=kunci;kunci=null;tulis('');if(k)k.release().catch(()=>{})}
+  function set(nama,ya){
+    if(ya){aktif.add(nama);clearTimeout(tunda);tahan=false;ambil();return}
+    if(!aktif.delete(nama)||aktif.size)return;
+    tahan=true;clearTimeout(tunda);
+    tunda=setTimeout(()=>{tahan=false;lepas()},TAHAN);
+  }
+  /* sistem melepas kunci saat pindah aplikasi/hemat daya: ambil lagi */
+  document.addEventListener('visibilitychange',ambil);
+  document.addEventListener('pointerdown',ambil,true);
+  /* pemutar <audio>/<video> di halaman (mis. dengar hasil rekaman) */
+  const media=e=>{if(e.target instanceof HTMLMediaElement)set('putar',e.type==='play')};
+  ['play','pause','ended','emptied'].forEach(n=>document.addEventListener(n,media,true));
+  return {set};
+})();

@@ -198,7 +198,7 @@ function firstChord(p){
   for(const s of p.secs)for(const l of s.lines){if(l.seg)for(const g of l.seg)if(g.c)return g.c}
   return '';
 }
-const CONTOH={n:'Pejuang Sunyi',raw:`[Intro]
+const CONTOH={n:'Pejuang Sunyi',p:'Hanan',raw:`[Intro]
 Instrumental
 Am – F – C – G 2x
 (Bisa diiringi petikan gitar lambat, seperti embusan angin malam)
@@ -264,10 +264,11 @@ const K='tj-lirik',MAX=20000;
 let songs=[];
 try{const v=JSON.parse(localStorage.getItem(K)||'[]');if(Array.isArray(v))songs=v.filter(s=>s&&typeof s.n==='string'&&typeof s.raw==='string')}catch(e){}
 /* lagu contoh bawaan: dimasukkan sekali saja (kalau dihapus tidak muncul lagi) */
-try{if(!localStorage.getItem(K+'-seed')){if(!songs.some(x=>x.n===CONTOH.n))songs.unshift({n:CONTOH.n,raw:CONTOH.raw});localStorage.setItem(K,JSON.stringify(songs));localStorage.setItem(K+'-seed','1')}}catch(e){}
+try{if(!localStorage.getItem(K+'-seed')){if(!songs.some(x=>x.n===CONTOH.n))songs.unshift({n:CONTOH.n,raw:CONTOH.raw,p:CONTOH.p});localStorage.setItem(K,JSON.stringify(songs));localStorage.setItem(K+'-seed','1')}}catch(e){}
+songs.forEach(s=>{if(s.n===CONTOH.n&&s.p===undefined&&s.raw===CONTOH.raw)s.p=CONTOH.p});
 const persist=()=>{try{localStorage.setItem(K,JSON.stringify(songs));return true}catch(e){return false}};
 root.LIRIK.list=()=>songs.slice();
-root.LIRIK.get=i=>songs[i]?{name:songs[i].n,parsed:parse(songs[i].raw)}:null;
+root.LIRIK.get=i=>songs[i]?{name:songs[i].n,pencipta:songs[i].p||'',parsed:parse(songs[i].raw)}:null;
 root.LIRIK.raw=i=>songs[i]?songs[i].raw:null;
 /* simpan hasil koreksi chord; tidak memicu 'lirik-change' supaya layar lirik tidak melompat ke awal */
 root.LIRIK.update=(i,raw)=>{if(!songs[i])return null;const old=songs[i].raw;songs[i].raw=raw;if(!persist()){songs[i].raw=old;return null}document.dispatchEvent(new Event('lirik-saved'));return parse(raw)};
@@ -286,12 +287,12 @@ function stat(){
 }
 function list(){
   g('lrN').textContent=songs.length+' tersimpan';
-  g('lrList').innerHTML=songs.length?songs.map((s,i)=>'<div class="song"><div class="i"><b>'+E(s.n)+'</b></div><button data-e="'+i+'">Ubah</button><button data-d="'+i+'" class="'+(armed===i?'arm':'')+'">'+(armed===i?'Yakin?':'Hapus')+'</button></div>').join(''):'<div class="hint">Belum ada lagu. Tempel di bawah.</div>';
+  g('lrList').innerHTML=songs.length?songs.map((s,i)=>'<div class="song"><div class="i"><b>'+E(s.n)+'</b>'+(s.p?'<em class="kry">Karya Angonrasa</em>':'')+'</div><button data-e="'+i+'">Ubah</button><button data-d="'+i+'" class="'+(armed===i?'arm':'')+'">'+(armed===i?'Yakin?':'Hapus')+'</button></div>').join(''):'<div class="hint">Belum ada lagu. Tempel di bawah.</div>';
 }
 g('lrRaw').oninput=()=>{clearTimeout(pvT);pvT=setTimeout(stat,200)};
 g('lrList').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.e!==undefined){const s=songs[+b.dataset.e];g('lrName').value=s.n;g('lrRaw').value=s.raw;stat();g('lrName').scrollIntoView({block:'center'});return}
+  if(b.dataset.e!==undefined){const s=songs[+b.dataset.e];g('lrName').value=s.n;g('lrBy').checked=!!s.p;g('lrRaw').value=s.raw;stat();g('lrName').scrollIntoView({block:'center'});return}
   const i=+b.dataset.d;
   if(armed===i){clearTimeout(armT);songs.splice(i,1);persist();armed=-1;list();document.dispatchEvent(new Event('lirik-change'));return}
   armed=i;list();clearTimeout(armT);armT=setTimeout(()=>{armed=-1;list()},3000);
@@ -301,11 +302,12 @@ g('lrSave').onclick=()=>{
   if(!raw.trim()){toast('Tempel teks lagu dulu');return}
   if(raw.length>MAX){toast('Teks terlalu panjang (maks '+MAX+' karakter)');return}
   const n=g('lrName').value.trim()||('Lagu '+(songs.length+1)),j=songs.findIndex(s=>s.n===n);
-  if(j>=0)songs[j]={n,raw};else songs.unshift({n,raw});
+  const s={n,raw,p:g('lrBy').checked?'Hanan':''}; /* p:'Hanan' = lagu ori (diberi pita); kosong = lagu biasa */
+  if(j>=0)songs[j]=s;else songs.unshift(s);
   if(!persist()){toast('Gagal menyimpan: penyimpanan browser penuh');return}
   list();toast('Tersimpan: '+n);document.dispatchEvent(new Event('lirik-change'));
 };
-g('lrClear').onclick=()=>{g('lrName').value='';g('lrRaw').value='';stat()};
+g('lrClear').onclick=()=>{g('lrName').value='';g('lrBy').checked=false;g('lrRaw').value='';stat()};
 /* sisipkan penanda ulang tepat di bawah baris tempat kursor berada, lalu pilih kata "Reff" supaya langsung bisa diganti nama bagiannya */
 if(g('lrMk'))g('lrMk').onclick=()=>{
   const t=g('lrRaw'),v=t.value,p=typeof t.selectionStart==='number'?t.selectionStart:v.length;
@@ -318,7 +320,7 @@ if(g('lrMk'))g('lrMk').onclick=()=>{
 /* ---------- cadangan & pulihkan: satu berkas JSON berisi lagu lirik, progresi-ku, dan kecepatan per lagu ---------- */
 const KSP='tj-lirik-speeds',KCP='tj-lirik-capo',KTP='tj-lirik-trans',KPR='tj-songs',KBT='tj-backup-t',KBS='tj-backup-sig';
 const rd=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}};
-function snapshot(){return{lirik:songs.map(s=>({n:s.n,raw:s.raw})),progresi:rd(KPR,[]),kecepatan:rd(KSP,{}),capo:rd(KCP,{}),transpose:rd(KTP,{})}}
+function snapshot(){return{lirik:songs.map(s=>s.p?{n:s.n,raw:s.raw,p:s.p}:{n:s.n,raw:s.raw}),progresi:rd(KPR,[]),kecepatan:rd(KSP,{}),capo:rd(KCP,{}),transpose:rd(KTP,{})}}
 function sig(o){const t=JSON.stringify(o);let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return t.length+':'+h}
 function bkInfo(){
   const o=snapshot(),n=o.lirik.length+o.progresi.length;let t=0,s='';
@@ -353,10 +355,10 @@ g('lrFile').onchange=()=>{
   fr.onload=()=>{
     let d;try{d=JSON.parse(String(fr.result))}catch(e){toast('Bukan berkas cadangan yang valid');return}
     if(!d||d.app!=='teman-jamming'||(!Array.isArray(d.lirik)&&!Array.isArray(d.progresi))){toast('Bukan berkas cadangan Teman Jamming');return}
-    const L=(Array.isArray(d.lirik)?d.lirik:[]).filter(s=>s&&typeof s.n==='string'&&typeof s.raw==='string'&&s.n.trim()&&s.raw.length<=MAX).map(s=>({n:s.n.slice(0,40),raw:s.raw}));
+    const L=(Array.isArray(d.lirik)?d.lirik:[]).filter(s=>s&&typeof s.n==='string'&&typeof s.raw==='string'&&s.n.trim()&&s.raw.length<=MAX).map(s=>{const o={n:s.n.slice(0,40),raw:s.raw};if(typeof s.p==='string'&&s.p.trim())o.p=s.p.trim().slice(0,30);return o});
     const P=(Array.isArray(d.progresi)?d.progresi:[]).filter(s=>s&&typeof s.name==='string'&&Array.isArray(s.seq));
     let nL=0,nP=0;
-    L.forEach(s=>{const j=songs.findIndex(x=>x.n===s.n);if(j>=0){if(songs[j].raw!==s.raw){songs[j]=s;nL++}}else{songs.push(s);nL++}});
+    L.forEach(s=>{const j=songs.findIndex(x=>x.n===s.n);if(j>=0){if(songs[j].raw!==s.raw||(s.p&&songs[j].p!==s.p)){songs[j]=s;nL++}}else{songs.push(s);nL++}});
     const cur=rd(KPR,[]),pr=Array.isArray(cur)?cur.filter(s=>s&&Array.isArray(s.seq)):[];
     P.forEach(s=>{const j=pr.findIndex(x=>x.name===s.name);if(j>=0){if(JSON.stringify(pr[j])!==JSON.stringify(s)){pr[j]=s;nP++}}else{pr.push(s);nP++}});
     const sp=rd(KSP,{}),ks=d.kecepatan&&typeof d.kecepatan==='object'?d.kecepatan:{};
@@ -380,4 +382,55 @@ g('lrFile').onchange=()=>{
 list();stat();bkInfo();
 document.addEventListener('lirik-change',bkInfo);
 document.addEventListener('lirik-saved',bkInfo);
+
+/* ---------- lagu bawaan dari folder lagu di sebelah index.html (tiap berkas formatnya sama dengan berkas "Unduh cadangan") ----------
+   Tiap lagu dimasukkan SEKALI (dicatat di 'tj-lirik-bawaan'), jadi yang dihapus di app tidak muncul lagi. Revisi di berkas ikut masuk
+   hanya untuk bagian yang belum diubah pengguna di app: isi yang terakhir diambil dari berkas dicatat di 'tj-lirik-bawaan-isi'. */
+const dipakai=new Set(); /* judul kembar di beberapa berkas: yang pertama yang berlaku */
+function muatBawaan(d){
+  const L=d&&Array.isArray(d.lirik)?d.lirik:[];
+  const lama=rd(K+'-bawaan',[]),sudah=Array.isArray(lama)?lama.slice():[],isi=rd(K+'-bawaan-isi',{});
+  const sp=rd(KSP,{}),cp=rd(KCP,{}),tp=rd(KTP,{});
+  const asal=JSON.stringify(songs);let berubah=false;
+  L.forEach(s=>{
+    if(!s||typeof s.n!=='string'||typeof s.raw!=='string'||!s.n.trim()||!s.raw.trim()||s.raw.length>MAX)return;
+    const n=s.n.trim().slice(0,40);
+    if(dipakai.has(n))return;dipakai.add(n);
+    const v=+((d.kecepatan||{})[s.n]),c=+((d.capo||{})[s.n]),t=+((d.transpose||{})[s.n]);
+    const f={raw:s.raw,p:typeof s.p==='string'?s.p.trim().slice(0,30):'',
+      v:v>=.4&&v<=3?v:1,c:c>=1&&c<=7&&c===Math.floor(c)?c:0,t:t>=-6&&t<=6&&t===Math.floor(t)?t:0};
+    const set=(o,val,def)=>{if(val===def)delete o[n];else o[n]=val};
+    let x=songs.find(y=>y.n===n);const r=isi[n];
+    if(!x){
+      if(sudah.includes(n))return; /* pernah dihapus pengguna */
+      x={n,raw:f.raw};if(f.p)x.p=f.p;songs.push(x);berubah=true;
+      set(sp,f.v,1);set(cp,f.c,0);set(tp,f.t,0);
+    }else if(r){
+      if(x.raw===r.raw&&f.raw!==r.raw){x.raw=f.raw;berubah=true}
+      if((x.p||'')===r.p&&f.p!==r.p){x.p=f.p;berubah=true}
+      [[sp,'v',1],[cp,'c',0],[tp,'t',0]].forEach(([o,k,def])=>{
+        const kini=o[n]===undefined?def:+o[n];
+        if(kini===r[k]&&f[k]!==r[k]){set(o,f[k],def);berubah=true}
+      });
+    }else{
+      /* dipasang oleh versi sebelumnya: mulai dilacak hanya kalau teksnya masih sama dengan berkas */
+      if(x.raw!==f.raw){if(x.p===undefined&&n===CONTOH.n&&x.raw===CONTOH.raw){x.p=f.p;berubah=true}return}
+      if(x.p===undefined&&f.p){x.p=f.p;berubah=true}
+    }
+    if(!sudah.includes(n))sudah.push(n);
+    isi[n]=f;
+  });
+  if(berubah&&!persist()){songs=JSON.parse(asal);return}
+  try{
+    localStorage.setItem(KSP,JSON.stringify(sp));localStorage.setItem(KCP,JSON.stringify(cp));localStorage.setItem(KTP,JSON.stringify(tp));
+    localStorage.setItem(K+'-bawaan',JSON.stringify(sudah));localStorage.setItem(K+'-bawaan-isi',JSON.stringify(isi));
+  }catch(e){}
+  if(berubah){armed=-1;list();document.dispatchEvent(new Event('lirik-change'))}
+}
+/* lagu/daftar.json = daftar nama berkas lagu di folder lagu, dibaca berurutan. Berkas yang rusak/tidak ada dilewati, yang lain tetap masuk. */
+const ambil=f=>fetch('lagu/'+f,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(e=>{console.warn('lagu/'+f+' tidak terbaca:',e);return null});
+if(typeof fetch==='function')ambil('daftar.json').then(async L=>{
+  if(!Array.isArray(L))return;
+  for(const f of L){if(typeof f!=='string')continue;const d=await ambil(f);if(d)muatBawaan(d)}
+});
 })(typeof window!=='undefined'?window:globalThis);

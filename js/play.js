@@ -94,20 +94,9 @@ $('bars').onclick=e=>{barsPer=barsPer===1?2:1;e.target.textContent=barsPer+' bar
 $('pad').onclick=e=>{padAuto=false;padOn=!padOn;e.target.textContent='Pad chord: '+(padOn?'nyala':'mati');e.target.classList.toggle('on',padOn)};
 
 /* ---------- layar tidak mati selama jamming ---------- */
-let wl=null;
-const wlMsg=t=>{$('wlst').textContent=t};
-async function lockOn(){
-  if(!('wakeLock' in navigator)){wlMsg('Perangkat ini belum mendukung layar-tetap-menyala');return}
-  if(wl)return;
-  try{
-    const l=await navigator.wakeLock.request('screen');
-    if(!playing){l.release();return}
-    wl=l;l.addEventListener('release',()=>{if(wl===l)wl=null});
-    wlMsg('🔆 Layar tetap menyala selama jamming');
-  }catch(e){wlMsg('Layar tidak bisa dikunci menyala (cek mode hemat daya)')}
-}
-function lockOff(){try{if(wl)wl.release()}catch(e){}wl=null;wlMsg('')}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&playing)lockOn()});
+/* pengaturnya ada di dasar.js (Nyala) */
+function lockOn(){Nyala.set('jam',true)}
+function lockOff(){Nyala.set('jam',false)}
 
 /* ---------- layar penuh ---------- */
 const FSE=document.documentElement,fsReq=FSE.requestFullscreen||FSE.webkitRequestFullscreen,fsExit=document.exitFullscreen||document.webkitExitFullscreen;

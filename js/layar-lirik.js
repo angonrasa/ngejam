@@ -5,7 +5,7 @@
 const g=id=>document.getElementById(id);
 if(!g('lyv')||!window.LIRIK)return;
 const KP='tj-lirik-pick',KS='tj-lirik-speeds',KZ='tj-lirik-size',KC='tj-lirik-capo',KT='tj-lirik-trans',KE='tj-lirik-dengar',BAR=3; /* kecepatan disimpan PER LAGU (nama lagu -> pengali); 1.0× = 3 detik per bar */
-let sess=null,offT=0,fz=24,lines=[],durs=[],P=0,run=false,last=0,raf=0,speed=1,lastNow=-1,cur='',spd={},cap=0,cpo={},tr=0,trs={},curP=null,wl=null,curI=-1,lpT=0,lp=0,lpO=0,edM=null,earOn=false,earSt='off',fmP=null,fmT=0,fmV=[],hb=null,hT=0,mks=[],stk=[];
+let sess=null,offT=0,fz=24,lines=[],durs=[],P=0,run=false,last=0,raf=0,speed=1,lastNow=-1,cur='',spd={},cap=0,cpo={},tr=0,trs={},curP=null,curBy='',curI=-1,lpT=0,lp=0,lpO=0,edM=null,earOn=false,earSt='off',fmP=null,fmT=0,fmV=[],hb=null,hT=0,mks=[],stk=[];
 try{const v=JSON.parse(localStorage.getItem(KC)||'{}');if(v&&typeof v==='object')cpo=v}catch(e){}
 try{const v=JSON.parse(localStorage.getItem(KT)||'{}');if(v&&typeof v==='object')trs=v}catch(e){}
 try{const v=JSON.parse(localStorage.getItem(KS)||'{}');if(v&&typeof v==='object')spd=v}catch(e){}
@@ -20,7 +20,11 @@ function build(){
   try{const v=JSON.parse(localStorage.getItem(KT)||'{}');if(v&&typeof v==='object')trs=v}catch(e){}
   const sel=g('lrPick'),L=LIRIK.list();
   let want='';try{want=localStorage.getItem(KP)||''}catch(e){}
-  sel.innerHTML=L.length?L.map((s,i)=>'<option value="'+i+'">'+s.n.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</option>').join(''):'<option value="">Belum ada lagu</option>';
+  /* lagu ber-pencipta dikumpulkan di kelompok "Karya asli" paling atas; nilai option tetap nomor lagu */
+  const opt=(a)=>a.map(([s,i])=>'<option value="'+i+'">'+(s.p?'\u2726 ':'')+esc(s.n)+'</option>').join('');
+  const grp=(t,a)=>a.length?'<optgroup label="'+t+'">'+opt(a)+'</optgroup>':'';
+  const A=L.map((s,i)=>[s,i]),K1=A.filter(x=>x[0].p),K2=A.filter(x=>!x[0].p);
+  sel.innerHTML=!L.length?'<option value="">Belum ada lagu</option>':K1.length?grp('Karya Angonrasa',K1)+grp('Lagu lain',K2):opt(A);
   let i=L.findIndex(s=>s.n===want);if(i<0)i=0;
   if(L.length)sel.value=String(i);
   show(L.length?i:-1);
@@ -30,7 +34,7 @@ function show(i){
   const body=g('lyBody'),v=g('lyv');v.scrollTop=0;
   const d=i>=0&&LIRIK.get(i);
   if(!d){body.innerHTML='<div class="hint">Belum ada lagu. Buka Alat → Lagu &amp; lirik, lalu tempel lagu.</div>';lines=[];durs=[];return}
-  cur=d.name;try{localStorage.setItem(KP,d.name)}catch(e){}
+  cur=d.name;curBy=d.pencipta;try{localStorage.setItem(KP,d.name)}catch(e){}
   const sv=+spd[cur];setSpeed(sv>=.4&&sv<=3?sv:1,true);
   curP=d.parsed;{const cv=+cpo[cur];cap=cv>=0&&cv<=7?cv|0:0}{const tv=+trs[cur];tr=tv>=-6&&tv<=6?tv|0:0}
   paintBody();paintCapo();
@@ -46,7 +50,7 @@ function calcDurs(){
 /* chord ditampilkan sebagai bentuk jari sesuai capo; teks asli tidak diubah */
 function paintBody(){
   clearHeard();
-  g('lyBody').innerHTML=LIRIK.render(curP,cap,tr);
+  g('lyBody').innerHTML=(curBy?'<div class="kry kry-ly">Karya Angonrasa</div>':'')+LIRIK.render(curP,cap,tr);
   lines=[].slice.call(g('lyBody').querySelectorAll('.lln'));
   lines.forEach((el,k)=>{el.dataset.i=k});
   lastNow=-1;if(lines.length&&P>0)pos();
@@ -83,10 +87,11 @@ function resetKey(){
   if(curP)paintBody();paintCapo();
 }
 /* layar tetap menyala selama gulir berjalan */
-async function wlOn(){try{if('wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){wl=null}}
-function wlOff(){try{wl&&wl.release()}catch(e){}wl=null}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&run)wlOn()});
+function wlOn(){Nyala.set('gulir',true)}
+function wlOff(){Nyala.set('gulir',false)}
 const IC={play:'<svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg>',pause:'<svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>'};
+/* kabari dengar-chord.js: gulir mulai/berhenti jalan (supaya mic bisa dibuka saat play tanpa rekam) */
+const runEv=()=>{try{window.dispatchEvent(new CustomEvent('ly-run',{detail:{run}}))}catch(e){}};
 function paintBtn(){g('lyPlay').innerHTML=run?IC.pause:IC.play}
 function pos(){
   if(!lines.length)return;
@@ -108,16 +113,16 @@ function frame(ts){
     P=lines.length;pos();
     /* lirik habis tapi mic masih mendengarkan saat merekam: gulir menunggu di akhir (tidak berhenti), siapa tahu lagu kembali ke reff */
     if(waitEnd()){raf=requestAnimationFrame(frame);return}
-    run=false;paintBtn();wlOff();return;
+    run=false;paintBtn();wlOff();runEv();return;
   }
   pos();raf=requestAnimationFrame(frame);
 }
 function go(){
   if(!lines.length||run)return;
   if(P>=lines.length){P=0;stk=[]}
-  run=true;last=0;paintBtn();wlOn();raf=requestAnimationFrame(frame);
+  run=true;last=0;paintBtn();wlOn();raf=requestAnimationFrame(frame);runEv();
 }
-function stop(){run=false;cancelAnimationFrame(raf);paintBtn();wlOff();clearHeard()}
+function stop(){run=false;cancelAnimationFrame(raf);paintBtn();wlOff();clearHeard();runEv()}
 function setSpeed(v,noSave){speed=Math.round(Math.max(.4,Math.min(3,v))*10)/10;g('lySv').textContent=speed.toFixed(1)+'×';if(noSave||!cur)return;spd[cur]=speed;try{localStorage.setItem(KS,JSON.stringify(spd))}catch(e){}}
 
 /* kalibrasi dari rekaman bersih (tanpa jeda/lompat/ubah kecepatan, mulai dari atas): lama rekaman vs perkiraan gulir -> tawarkan kecepatan baru */
@@ -235,7 +240,7 @@ function paintEar(){const b=g('lyEar');b.textContent=earOn?'Nyala':'Mati';b.setA
 g('lyEar').onclick=()=>{
   earOn=!earOn;try{localStorage.setItem(KE,earOn?'1':'0')}catch(e){}
   if(window.DENGAR)DENGAR.enable(earOn);
-  if(earOn)toast('Akan mendengarkan chord saat merekam');
+  if(earOn)toast('Akan mendengarkan chord saat gulir jalan');
   paintEar();
 };
 if(window.DENGAR){

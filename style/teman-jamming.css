@@ -744,9 +744,30 @@ body.rk-on .lyed{display:none}
 .lyset #lyEar[aria-pressed="true"]{border-color:var(--ac);background:var(--ac2);color:var(--act)}
 
 /* chord yang berhasil didengar mic: ditandai hijau (box-shadow supaya tata letak tidak bergeser) */
-.lyv .lln .cw b.heard,.lyv .lln.now .cw b.heard{background:var(--ok);color:#fff;border-radius:6px;box-shadow:0 0 0 3px var(--ok)}
+/* lencana "Scroll cerdas": hijau tetap, tidak ikut warna aksen tema */
+#lyCapo #lyBE{color:#4ade80;border-color:#22c55e;background:rgba(34,197,94,.15)}
+
+/* chord yang berhasil didengar: cukup huruf chord berubah hijau (tanpa latar, tata letak tidak bergeser) */
+.lyv .cw b{transition:color .18s ease}
+/* warna "terdengar" per tema: komplementer dari warna aksen supaya selalu beda dari chord biasa dan tetap terang di latar gelap */
+:root{--hr:#4ade80}
+:root[data-accent="tosca"]{--hr:#ff7a9c}
+:root[data-accent="biru"]{--hr:#ffd166}
+:root[data-accent="koral"]{--hr:#4ade80}
+:root[data-accent="emas"]{--hr:#7cc4ff}
+:root[data-accent="ungu"]{--hr:#a3e635}
+:root[data-accent="jeruk"]{--hr:#4cc9f0}
+.lyv .lln .cw b.heard,.lyv .lln.now .cw b.heard{color:var(--hr)}
 
 /* penanda ulang bagian (kembali ke reff, dll) */
 .lln.lmk{display:inline-block;padding:3px 12px;border-radius:999px;background:var(--ac2);border:1px dashed var(--ac);color:var(--act);font-weight:800;font-size:13px;line-height:1.3;cursor:pointer}
 .lyv .lln.lmk{font-size:calc(var(--lyf)*.62)}
 #lrMk{background:var(--ac2);border:1px solid var(--ac);color:var(--act);font-weight:700}
+
+/* penanda lagu ciptaan sendiri: wajah Angonrasa + tulisan emas + garis halus */
+.kry{display:flex;align-items:center;gap:9px;margin-top:4px;color:var(--act);font-style:normal;font-size:13px;font-weight:500;letter-spacing:.08em;line-height:1.3}
+.kry::before{content:"";flex:none;width:30px;height:30px;background:url(angonrasa.svg) center/contain no-repeat var(--act);border-radius:50%}
+.kry::after{content:"";flex:1;height:1px;background:currentColor;opacity:.3}
+.lrby{display:flex;align-items:center;gap:8px;margin:8px 0}
+.lrby input{width:20px;height:20px;accent-color:#c99a3a}
+.kry-ly{margin:0 0 12px}
