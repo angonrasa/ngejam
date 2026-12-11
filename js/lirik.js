@@ -447,7 +447,7 @@ const baris=g('lrImp')&&g('lrImp').parentNode;
 if(baris&&typeof fetch==='function'){
   const b=document.createElement('button'),LABEL='Ambil versi terbaru lagu bawaan';let t=0,yakin=false;
   b.type='button';b.textContent=LABEL;
-  const wadah=document.createElement('div');wadah.className='svr';wadah.appendChild(b);
+  const wadah=document.createElement('div');wadah.className='svr';wadah.style.marginTop='10px';wadah.appendChild(b);
   baris.parentNode.insertBefore(wadah,baris.nextSibling);
   const reset=()=>{yakin=false;b.textContent=LABEL};
   b.onclick=async()=>{
