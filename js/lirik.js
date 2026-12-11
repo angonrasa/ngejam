@@ -391,7 +391,7 @@ document.addEventListener('lirik-saved',bkInfo);
    Tiap lagu dimasukkan SEKALI (dicatat di 'tj-lirik-bawaan'), jadi yang dihapus di app tidak muncul lagi. Revisi di berkas ikut masuk
    hanya untuk bagian yang belum diubah pengguna di app: isi yang terakhir diambil dari berkas dicatat di 'tj-lirik-bawaan-isi'. */
 const dipakai=new Set(); /* judul kembar di beberapa berkas: yang pertama yang berlaku */
-function muatBawaan(d){
+function muatBawaan(d,paksa){ /* paksa = tombol "Ambil versi terbaru": timpa judul yang sama, kembalikan yang terhapus */
   const L=d&&Array.isArray(d.lirik)?d.lirik:[];
   const lama=rd(K+'-bawaan',[]),sudah=Array.isArray(lama)?lama.slice():[],isi=rd(K+'-bawaan-isi',{});
   const sp=rd(KSP,{}),cp=rd(KCP,{}),tp=rd(KTP,{});
@@ -406,8 +406,11 @@ function muatBawaan(d){
     const set=(o,val,def)=>{if(val===def)delete o[n];else o[n]=val};
     let x=songs.find(y=>y.n===n);const r=isi[n];
     if(!x){
-      if(sudah.includes(n))return; /* pernah dihapus pengguna */
+      if(!paksa&&sudah.includes(n))return; /* pernah dihapus pengguna */
       x={n,raw:f.raw};if(f.p)x.p=f.p;songs.push(x);berubah=true;
+      set(sp,f.v,1);set(cp,f.c,0);set(tp,f.t,0);
+    }else if(paksa){
+      x.raw=f.raw;if(f.p)x.p=f.p;else delete x.p;berubah=true;
       set(sp,f.v,1);set(cp,f.c,0);set(tp,f.t,0);
     }else if(r){
       if(x.raw===r.raw&&f.raw!==r.raw){x.raw=f.raw;berubah=true}
@@ -424,12 +427,13 @@ function muatBawaan(d){
     if(!sudah.includes(n))sudah.push(n);
     isi[n]=f;
   });
-  if(berubah&&!persist()){songs=JSON.parse(asal);return}
+  if(berubah&&!persist()){songs=JSON.parse(asal);return false}
   try{
     localStorage.setItem(KSP,JSON.stringify(sp));localStorage.setItem(KCP,JSON.stringify(cp));localStorage.setItem(KTP,JSON.stringify(tp));
     localStorage.setItem(K+'-bawaan',JSON.stringify(sudah));localStorage.setItem(K+'-bawaan-isi',JSON.stringify(isi));
   }catch(e){}
   if(berubah){armed=-1;list();document.dispatchEvent(new Event('lirik-change'))}
+  return true;
 }
 /* lagu/daftar.json = daftar nama berkas lagu di folder lagu, dibaca berurutan. Berkas yang rusak/tidak ada dilewati, yang lain tetap masuk. */
 const ambil=f=>fetch('lagu/'+f,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(e=>{console.warn('lagu/'+f+' tidak terbaca:',e);return null});
@@ -437,4 +441,26 @@ if(typeof fetch==='function')ambil('daftar.json').then(async L=>{
   if(!Array.isArray(L))return;
   for(const f of L){if(typeof f!=='string')continue;const d=await ambil(f);if(d)muatBawaan(d)}
 });
+
+/* tombol manual: ambil ulang lagu bawaan. Dua kali ketuk supaya editan tidak tertimpa tanpa sengaja. Lagu dengan judul lain tidak disentuh. */
+const baris=g('lrImp')&&g('lrImp').parentNode;
+if(baris&&typeof fetch==='function'){
+  const b=document.createElement('button'),LABEL='Ambil versi terbaru lagu bawaan';let t=0,yakin=false;
+  b.type='button';b.textContent=LABEL;
+  const wadah=document.createElement('div');wadah.className='svr';wadah.appendChild(b);
+  baris.parentNode.insertBefore(wadah,baris.nextSibling);
+  const reset=()=>{yakin=false;b.textContent=LABEL};
+  b.onclick=async()=>{
+    const hr=g('hRec');if(hr&&hr.classList.contains('rec')){toast('Hentikan rekaman dulu');return}
+    if(!yakin){yakin=true;b.textContent='Timpa editan di lagu bawaan? Ketuk lagi';t=setTimeout(reset,4000);return}
+    clearTimeout(t);reset();b.disabled=true;
+    const L=await ambil('daftar.json'),D=[];
+    if(Array.isArray(L))for(const f of L){if(typeof f!=='string')continue;const d=await ambil(f);if(d)D.push(d)}
+    b.disabled=false;
+    if(!D.length){toast('Lagu bawaan tidak bisa diambil. Cek internet.');return}
+    dipakai.clear();
+    let ok=true;D.forEach(d=>{if(!muatBawaan(d,true))ok=false});
+    toast(ok?'Lagu bawaan sudah versi terbaru':'Gagal menyimpan: penyimpanan browser penuh');
+  };
+}
 })(typeof window!=='undefined'?window:globalThis);
