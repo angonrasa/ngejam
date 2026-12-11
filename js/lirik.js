@@ -272,7 +272,7 @@ try{if(!localStorage.getItem(K+'-seed')){if(!songs.some(x=>x.n===CONTOH.n))songs
 songs.forEach(s=>{if(s.n===CONTOH.n&&s.p===undefined&&s.raw===CONTOH.raw)s.p=CONTOH.p});
 const persist=()=>{try{localStorage.setItem(K,JSON.stringify(songs));return true}catch(e){return false}};
 root.LIRIK.list=()=>songs.slice();
-root.LIRIK.get=i=>songs[i]?{name:songs[i].n,pencipta:songs[i].p||'',parsed:parse(songs[i].raw)}:null;
+root.LIRIK.get=i=>songs[i]?{name:songs[i].n,pencipta:songs[i].p||'',artis:songs[i].a||'',parsed:parse(songs[i].raw)}:null;
 root.LIRIK.raw=i=>songs[i]?songs[i].raw:null;
 /* simpan hasil koreksi chord; tidak memicu 'lirik-change' supaya layar lirik tidak melompat ke awal */
 root.LIRIK.update=(i,raw)=>{if(!songs[i])return null;const old=songs[i].raw;songs[i].raw=raw;if(!persist()){songs[i].raw=old;return null}document.dispatchEvent(new Event('lirik-saved'));return parse(raw)};
@@ -291,7 +291,7 @@ function stat(){
 }
 function list(){
   g('lrN').textContent=songs.length+' tersimpan';
-  g('lrList').innerHTML=songs.length?songs.map((s,i)=>'<div class="song"><div class="i"><b>'+E(s.n)+'</b>'+(s.p?'<em class="kry">Karya Angonrasa</em>':'')+'</div><button data-e="'+i+'">Ubah</button><button data-d="'+i+'" class="'+(armed===i?'arm':'')+'">'+(armed===i?'Yakin?':'Hapus')+'</button></div>').join(''):'<div class="hint">Belum ada lagu. Tempel di bawah.</div>';
+  g('lrList').innerHTML=songs.length?songs.map((s,i)=>'<div class="song"><div class="i"><b>'+E(s.n)+'</b>'+(s.p?'<em class="kry">Angonrasa</em>':'')+'</div><button data-e="'+i+'">Ubah</button><button data-d="'+i+'" class="'+(armed===i?'arm':'')+'">'+(armed===i?'Yakin?':'Hapus')+'</button></div>').join(''):'<div class="hint">Belum ada lagu. Tempel di bawah.</div>';
 }
 g('lrRaw').oninput=()=>{clearTimeout(pvT);pvT=setTimeout(stat,200)};
 g('lrList').onclick=e=>{
@@ -307,6 +307,7 @@ g('lrSave').onclick=()=>{
   if(raw.length>MAX){toast('Teks terlalu panjang (maks '+MAX+' karakter)');return}
   const n=g('lrName').value.trim()||('Lagu '+(songs.length+1)),j=songs.findIndex(s=>s.n===n);
   const s={n,raw,p:g('lrBy').checked?'Hanan':''}; /* p:'Hanan' = lagu ori (diberi pita); kosong = lagu biasa */
+  if(j>=0&&songs[j].a)s.a=songs[j].a; /* artis tidak diedit di form ini, jangan hilang saat disimpan ulang */
   if(j>=0)songs[j]=s;else songs.unshift(s);
   if(!persist()){toast('Gagal menyimpan: penyimpanan browser penuh');return}
   list();toast('Tersimpan: '+n);document.dispatchEvent(new Event('lirik-change'));
@@ -324,7 +325,7 @@ if(g('lrMk'))g('lrMk').onclick=()=>{
 /* ---------- cadangan & pulihkan: satu berkas JSON berisi lagu lirik, progresi-ku, dan kecepatan per lagu ---------- */
 const KSP='tj-lirik-speeds',KCP='tj-lirik-capo',KTP='tj-lirik-trans',KPR='tj-songs',KBT='tj-backup-t',KBS='tj-backup-sig';
 const rd=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}};
-function snapshot(){return{lirik:songs.map(s=>s.p?{n:s.n,raw:s.raw,p:s.p}:{n:s.n,raw:s.raw}),progresi:rd(KPR,[]),kecepatan:rd(KSP,{}),capo:rd(KCP,{}),transpose:rd(KTP,{})}}
+function snapshot(){return{lirik:songs.map(s=>{const o={n:s.n,raw:s.raw};if(s.p)o.p=s.p;if(s.a)o.a=s.a;return o}),progresi:rd(KPR,[]),kecepatan:rd(KSP,{}),capo:rd(KCP,{}),transpose:rd(KTP,{})}}
 function sig(o){const t=JSON.stringify(o);let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return t.length+':'+h}
 function bkInfo(){
   const o=snapshot(),n=o.lirik.length+o.progresi.length;let t=0,s='';
@@ -359,10 +360,10 @@ g('lrFile').onchange=()=>{
   fr.onload=()=>{
     let d;try{d=JSON.parse(String(fr.result))}catch(e){toast('Bukan berkas cadangan yang valid');return}
     if(!d||d.app!=='teman-jamming'||(!Array.isArray(d.lirik)&&!Array.isArray(d.progresi))){toast('Bukan berkas cadangan Teman Jamming');return}
-    const L=(Array.isArray(d.lirik)?d.lirik:[]).filter(s=>s&&typeof s.n==='string'&&typeof s.raw==='string'&&s.n.trim()&&s.raw.length<=MAX).map(s=>{const o={n:s.n.slice(0,40),raw:s.raw};if(typeof s.p==='string'&&s.p.trim())o.p=s.p.trim().slice(0,30);return o});
+    const L=(Array.isArray(d.lirik)?d.lirik:[]).filter(s=>s&&typeof s.n==='string'&&typeof s.raw==='string'&&s.n.trim()&&s.raw.length<=MAX).map(s=>{const o={n:s.n.slice(0,40),raw:s.raw};if(typeof s.p==='string'&&s.p.trim())o.p=s.p.trim().slice(0,30);if(typeof s.a==='string'&&s.a.trim())o.a=s.a.trim().slice(0,40);return o});
     const P=(Array.isArray(d.progresi)?d.progresi:[]).filter(s=>s&&typeof s.name==='string'&&Array.isArray(s.seq));
     let nL=0,nP=0;
-    L.forEach(s=>{const j=songs.findIndex(x=>x.n===s.n);if(j>=0){if(songs[j].raw!==s.raw||(s.p&&songs[j].p!==s.p)){songs[j]=s;nL++}}else{songs.push(s);nL++}});
+    L.forEach(s=>{const j=songs.findIndex(x=>x.n===s.n);if(j>=0){if(songs[j].raw!==s.raw||(s.p&&songs[j].p!==s.p)||(s.a&&songs[j].a!==s.a)){songs[j]=s;nL++}}else{songs.push(s);nL++}});
     const cur=rd(KPR,[]),pr=Array.isArray(cur)?cur.filter(s=>s&&Array.isArray(s.seq)):[];
     P.forEach(s=>{const j=pr.findIndex(x=>x.name===s.name);if(j>=0){if(JSON.stringify(pr[j])!==JSON.stringify(s)){pr[j]=s;nP++}}else{pr.push(s);nP++}});
     const sp=rd(KSP,{}),ks=d.kecepatan&&typeof d.kecepatan==='object'?d.kecepatan:{};
@@ -401,7 +402,7 @@ function muatBawaan(d,paksa){ /* paksa = tombol "Ambil versi terbaru": timpa jud
     const n=s.n.trim().slice(0,40);
     if(dipakai.has(n))return;dipakai.add(n);
     const v=+((d.kecepatan||{})[s.n]),c=+((d.capo||{})[s.n]),t=+((d.transpose||{})[s.n]);
-    const f={raw:s.raw,p:typeof s.p==='string'?s.p.trim().slice(0,30):'',
+    const f={raw:s.raw,p:typeof s.p==='string'?s.p.trim().slice(0,30):'',a:typeof s.a==='string'?s.a.trim().slice(0,40):'',
       v:v>=.4&&v<=3?v:1,c:c>=1&&c<=7&&c===Math.floor(c)?c:0,t:t>=-6&&t<=6&&t===Math.floor(t)?t:0};
     const set=(o,val,def)=>{if(val===def)delete o[n];else o[n]=val};
     let x=songs.find(y=>y.n===n);const r=isi[n];
@@ -424,6 +425,7 @@ function muatBawaan(d,paksa){ /* paksa = tombol "Ambil versi terbaru": timpa jud
       if(x.raw!==f.raw){if(x.p===undefined&&n===CONTOH.n&&x.raw===CONTOH.raw){x.p=f.p;berubah=true}return}
       if(x.p===undefined&&f.p){x.p=f.p;berubah=true}
     }
+    if(x&&(x.a||'')!==f.a){if(f.a)x.a=f.a;else delete x.a;berubah=true} /* artis tidak bisa diedit di app, jadi selalu ikut berkas */
     if(!sudah.includes(n))sudah.push(n);
     isi[n]=f;
   });

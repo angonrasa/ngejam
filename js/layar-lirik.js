@@ -5,7 +5,7 @@
 const g=id=>document.getElementById(id);
 if(!g('lyv')||!window.LIRIK)return;
 const KP='tj-lirik-pick',KS='tj-lirik-speeds',KZ='tj-lirik-size',KC='tj-lirik-capo',KT='tj-lirik-trans',KE='tj-lirik-dengar',BAR=3; /* kecepatan disimpan PER LAGU (nama lagu -> pengali); 1.0× = 3 detik per bar */
-let sess=null,offT=0,fz=24,lines=[],durs=[],P=0,run=false,last=0,raf=0,speed=1,lastNow=-1,cur='',spd={},cap=0,cpo={},tr=0,trs={},curP=null,curBy='',curI=-1,lpT=0,lp=0,lpO=0,edM=null,earOn=false,earSt='off',fmP=null,fmT=0,fmV=[],hb=null,hT=0,mks=[],stk=[],jc=0; /* jc: bertambah tiap gulir dipindah (penanda/ketuk baris), dibaca pendengar chord */
+let sess=null,offT=0,fz=24,lines=[],durs=[],P=0,run=false,last=0,raf=0,speed=1,lastNow=-1,cur='',spd={},cap=0,cpo={},tr=0,trs={},curP=null,curBy='',curArt='',curI=-1,lpT=0,lp=0,lpO=0,edM=null,earOn=false,earSt='off',fmP=null,fmT=0,fmV=[],hb=null,hT=0,mks=[],stk=[],jc=0; /* jc: bertambah tiap gulir dipindah (penanda/ketuk baris), dibaca pendengar chord */
 try{const v=JSON.parse(localStorage.getItem(KC)||'{}');if(v&&typeof v==='object')cpo=v}catch(e){}
 try{const v=JSON.parse(localStorage.getItem(KT)||'{}');if(v&&typeof v==='object')trs=v}catch(e){}
 try{const v=JSON.parse(localStorage.getItem(KS)||'{}');if(v&&typeof v==='object')spd=v}catch(e){}
@@ -22,9 +22,10 @@ function build(){
   let want='';try{want=localStorage.getItem(KP)||''}catch(e){}
   /* lagu ber-pencipta dikumpulkan di kelompok "Karya asli" paling atas; nilai option tetap nomor lagu */
   const opt=(a)=>a.map(([s,i])=>'<option value="'+i+'">'+(s.p?'\u2726 ':'')+esc(s.n)+'</option>').join('');
-  const grp=(t,a)=>a.length?'<optgroup label="'+t+'">'+opt(a)+'</optgroup>':'';
-  const A=L.map((s,i)=>[s,i]),K1=A.filter(x=>x[0].p),K2=A.filter(x=>!x[0].p);
-  sel.innerHTML=!L.length?'<option value="">Belum ada lagu</option>':K1.length?grp('Karya Angonrasa',K1)+grp('Lagu lain',K2):opt(A);
+  const grp=(t,a)=>a.length?'<optgroup label="'+esc(t)+'">'+opt(a)+'</optgroup>':'';
+  const A=L.map((s,i)=>[s,i]),K1=A.filter(x=>x[0].p),K2=A.filter(x=>!x[0].p),ART=[];
+  K2.forEach(x=>{const a=x[0].a;if(a&&!ART.includes(a))ART.push(a)}); /* lagu cover dikelompokkan per artis (field a); tanpa artis masuk "Lagu lain" */
+  sel.innerHTML=!L.length?'<option value="">Belum ada lagu</option>':(K1.length||ART.length)?grp('Angonrasa',K1)+ART.map(a=>grp(a,K2.filter(x=>x[0].a===a))).join('')+grp('Lagu lain',K2.filter(x=>!x[0].a)):opt(A);
   let i=L.findIndex(s=>s.n===want);if(i<0)i=0;
   if(L.length)sel.value=String(i);
   show(L.length?i:-1);
@@ -34,7 +35,7 @@ function show(i){
   const body=g('lyBody'),v=g('lyv');v.scrollTop=0;
   const d=i>=0&&LIRIK.get(i);
   if(!d){body.innerHTML='<div class="hint">Belum ada lagu. Buka Alat → Lagu &amp; lirik, lalu tempel lagu.</div>';lines=[];durs=[];return}
-  cur=d.name;curBy=d.pencipta;try{localStorage.setItem(KP,d.name)}catch(e){}
+  cur=d.name;curBy=d.pencipta;curArt=d.artis||'';try{localStorage.setItem(KP,d.name)}catch(e){}
   const sv=+spd[cur];setSpeed(sv>=.4&&sv<=3?sv:1,true);
   curP=d.parsed;{const cv=+cpo[cur];cap=cv>=0&&cv<=7?cv|0:0}{const tv=+trs[cur];tr=tv>=-6&&tv<=6?tv|0:0}
   paintBody();paintCapo();
@@ -44,6 +45,7 @@ function show(i){
    pendengar chord diistirahatkan. Lama per baris 2 bar; bisa diatur lewat judul, mis. "Verse - Riff 4 bar". */
 let riff=[];
 /* baris riff ditampilkan rapat: nada berderet, tanpa ruang kosong tempat lirik */
+document.head.insertAdjacentHTML('beforeend','<style>#lyBody .art-ly{margin:2px 0 14px;font-size:.62em;font-weight:600;letter-spacing:.14em;text-transform:uppercase;opacity:.55}</style>');
 document.head.insertAdjacentHTML('beforeend','<style>#lyBody .lln.riff{display:flex;flex-wrap:wrap;column-gap:.6em;row-gap:0;margin:0 0 .4em;padding-top:0;padding-bottom:0;line-height:1.5}#lyBody .lln.riff .cw{margin:0;padding:0;min-width:0}#lyBody .lln.riff .cw i{display:none}</style>');
 function calcDurs(){
   const cn=[],rb=[];riff=[];
@@ -62,7 +64,7 @@ function calcDurs(){
 /* chord ditampilkan sebagai bentuk jari sesuai capo; teks asli tidak diubah */
 function paintBody(){
   clearHeard();
-  g('lyBody').innerHTML=(curBy?'<div class="kry kry-ly">Karya Angonrasa</div>':'')+LIRIK.render(curP,cap,tr);
+  g('lyBody').innerHTML=(curBy?'<div class="kry kry-ly">Angonrasa</div>':curArt?'<div class="art-ly">'+esc(curArt)+'</div>':'')+LIRIK.render(curP,cap,tr);
   lines=[].slice.call(g('lyBody').querySelectorAll('.lln'));
   lines.forEach((el,k)=>{el.dataset.i=k;el.classList.toggle('riff',!!riff[k])});
   lastNow=-1;if(lines.length&&P>0)pos();
