@@ -212,7 +212,13 @@ function tick(){
   const h=C.heard();if(h&&L.heard)L.heard(h.i,h.k);
   if(HUD)hud(C.dbg(),!!h,performance.now());
 }
-window.addEventListener('rk-mic',e=>{const d=e.detail||{};rk=d.on&&d.ctx&&d.src?{ctx:d.ctx,src:d.src}:null;if(rk)closeOwn();else sync();if(!rk)openOwn()});
+window.addEventListener('rk-mic',e=>{
+  const d=e.detail||{};
+  rk=d.on&&d.ctx&&d.src?{ctx:d.ctx,src:d.src}:null;
+  closeOwn(); /* melepas mic sendiri kalau ada (selalu aman dipanggil) */
+  sync();     /* WAJIB tanpa syarat: kalau own kosong, closeOwn() tidak memanggil sync(), jadi analyser mic rekam tidak pernah dibuat */
+  if(!rk)openOwn();
+});
 window.addEventListener('ly-run',e=>{
   runF=!!(e.detail&&e.detail.run);
   if(runF)openOwn();
