@@ -88,13 +88,15 @@ function words(t){const w=[...t.matchAll(/\S+/g)].map(m=>[m.index,m[0]]);return 
 /* chord milik kata ke-j: dari awal kata itu sampai sebelum kata berikutnya */
 const wordOf=(w,k)=>{let j=0;w.forEach((x,i)=>{if(x[0]<=k)j=i});return j};
 const btn=(a,t,x='')=>'<button data-a="'+a+'" '+x+'>'+t+'</button>';
+/* baris lirik Arab (huruf Arab >= huruf Latin): kata disusun kanan ke kiri lewat CSS .ln.ar */
+const isAr=t=>{t=String(t||'');const a=(t.match(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/g)||[]).length;return a>0&&a>=(t.match(/[A-Za-z]/g)||[]).length};
 function draw(){
   $('blocks').innerHTML=blocks.map((b,i)=>'<div class="blk" data-b="'+i+'"><div class="bh">'+btn('name',E(b.n||'Tanpa nama')+' ▾','class="nm"')+btn('up','↑')+btn('dn','↓')+btn('dup','⧉')+btn('rm','✕')+'</div>'+
     b.l.map((l,j)=>{
       let h;
       if(l.s!==undefined)h=btn('row','<b>'+E(l.s)+'</b>','class="w"');
       else{const w=words(l.t);h=w.map((x,k)=>btn('w','<b>'+E(l.c.filter(c=>wordOf(w,c[0])===k).map(c=>c[1]).join(' '))+'</b>'+(E(x[1])||(l.c.length?'':'(jeda)')),'class="w" data-w="'+k+'"')).join('')}
-      return'<div class="ln" data-l="'+j+'"><div class="ws">'+h+'</div>'+btn('edit','✎','class="ed" aria-label="Ubah baris"')+'</div>';
+      return'<div class="ln'+(l.s===undefined&&isAr(l.t)?' ar':'')+'" data-l="'+j+'"><div class="ws">'+h+'</div>'+btn('edit','✎','class="ed" aria-label="Ubah baris"')+'</div>';
     }).join('')+'<div class="chips">'+btn('add','+ Lirik')+btn('addCh','+ Baris chord')+btn('mark','+ Ulang bagian')+'</div></div>').join('');
 }
 function sheet(html,on){$('sheetBody').innerHTML=html+'<div class="row">'+btn('x','Tutup')+'</div>';$('sheet').onclick=e=>{const t=e.target.closest('button');if(e.target===$('sheet')||t&&t.dataset.a==='x')return $('sheet').close();if(t)on(t)};if(!$('sheet').open)$('sheet').showModal()}

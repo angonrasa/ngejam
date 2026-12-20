@@ -118,6 +118,13 @@ function lyHtml(seg,cap){
   flush();
   return out;
 }
+/* baris Arab (sholawat dll): huruf Arab lebih banyak daripada huruf Latin -> baris dirender kanan ke kiri (dir=rtl), font LPMQ lewat CSS .lln.ar */
+const AR_RE=/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/g;
+function isAr(seg){
+  const t=seg.map(x=>x.t||'').join('');
+  const a=(t.match(AR_RE)||[]).length;
+  return a>0&&a>=(t.match(/[A-Za-z]/g)||[]).length;
+}
 /* cap = capo (bentuk jari turun N semitone, bunyi tetap); tr = transpose (kunci lagu naik N semitone, bunyi ikut berubah).
    Chord yang tampil = bentuk jari = teks asli digeser (tr - cap) semitone. */
 function render(p,cap,tr){
@@ -125,7 +132,7 @@ function render(p,cap,tr){
   return p.secs.map(s=>'<div class="lsec">'+(s.label?'<div class="llab">'+E(s.label)+'</div>':'')+s.lines.map(l=>{
     if(l.k==='gap')return'<div class="lgap"></div>';
     if(l.k==='mk')return'<div class="lln lmk">\u21ba Kembali ke '+E(l.t)+(l.n>1?' ('+l.n+'\u00d7)':'')+'</div>';
-    if(l.k==='ly')return'<div class="lln">'+lyHtml(l.seg,k)+'</div>';
+    if(l.k==='ly')return isAr(l.seg)?'<div class="lln ar" dir="rtl">'+lyHtml(l.seg,k)+'</div>':'<div class="lln">'+lyHtml(l.seg,k)+'</div>';
     return'<div class="lln lch">'+l.seg.map(g=>'<span class="cw">'+bt(shape(g.c,k),g)+'<i>'+(E(g.t)||'&nbsp;')+'</i></span>').join('')+'</div>';
   }).join('')+'</div>').join('');
 }

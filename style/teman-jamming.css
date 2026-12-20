@@ -771,3 +771,13 @@ body.rk-on .lyed{display:none}
 .lrby{display:flex;align-items:center;gap:8px;margin:8px 0}
 .lrby input{width:20px;height:20px;accent-color:#c99a3a}
 .kry-ly{margin:0 0 12px}
+
+
+/* ---------- lirik Arab: font LPMQ Isep Misbah (hanya huruf Arab, lewat unicode-range) ---------- */
+@font-face{font-family:"LPMQ Isep Misbah";src:url("../fonts/lpmq.woff") format("woff"),url("../fonts/lpmq.otf") format("opentype");font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
+:root{--arab:"LPMQ Isep Misbah"}
+textarea.lrin{font-family:var(--arab),ui-monospace,Menlo,Consolas,monospace}
+.lln.ar{direction:rtl;text-align:right}
+.lln.ar .cw i{font-family:var(--arab),system-ui,sans-serif;font-size:1.3em;line-height:1.7;white-space:pre-wrap}
+.lln.ar .cw b{direction:ltr;unicode-bidi:isolate;text-align:right;padding-right:0;padding-left:.5em;line-height:1.2}
+.lyv .lln.ar{line-height:1.5;margin-bottom:.7em}

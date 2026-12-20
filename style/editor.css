@@ -30,3 +30,17 @@ dialog{background:var(--card);color:var(--tx);border:1px solid var(--ln);border-
 #bantu h2{margin:0;font:600 20px Georgia,serif}
 #bantu dt{color:var(--gold);font-weight:700;margin-top:12px}#bantu dd{margin:2px 0 0}
 #bantu pre{background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px;overflow-x:auto;font:13px/1.5 monospace;color:var(--ch)}
+
+/* ---------- font Arab LPMQ Isep Misbah (hanya huruf Arab, lewat unicode-range); berkas font di ../fonts/ ---------- */
+@font-face{font-family:"LPMQ Isep Misbah";src:url("../fonts/lpmq.woff") format("woff"),url("../fonts/lpmq.otf") format("opentype");font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
+:root{--arab:"LPMQ Isep Misbah"}
+#raw{font-family:var(--arab),ui-monospace,Menlo,Consolas,monospace;line-height:1.7}
+#title,#q,.song,.w,.cw i{font-family:var(--arab),system-ui,sans-serif}
+.lln.ar{direction:rtl;text-align:right}
+.lln.ar .cw i{font-size:1.3em;line-height:1.7;white-space:pre-wrap}
+.lln.ar .cw b{direction:ltr;unicode-bidi:isolate;text-align:right;padding-right:0;padding-left:4px}
+/* tab Susun: baris Arab kanan ke kiri; semua kolom isian ikut LPMQ untuk huruf Arab */
+body{font-family:var(--arab),system-ui,sans-serif}
+.ln.ar .ws{direction:rtl}
+.ln.ar .w{text-align:right;font-size:1.3em;line-height:1.7}
+.ln.ar .w b{direction:ltr;unicode-bidi:isolate;text-align:right;font-size:.77em;line-height:1.5}
