@@ -781,3 +781,18 @@ textarea.lrin{font-family:var(--arab),ui-monospace,Menlo,Consolas,monospace}
 .lln.ar .cw i{font-family:var(--arab),system-ui,sans-serif;font-size:1.3em;line-height:1.7;white-space:pre-wrap}
 .lln.ar .cw b{direction:ltr;unicode-bidi:isolate;text-align:right;padding-right:0;padding-left:.5em;line-height:1.2}
 .lyv .lln.ar{line-height:1.5;margin-bottom:.7em}
+
+/* ---------- pemilih: kotak cari + kelompok bisa dilipat ---------- */
+.zsq{flex:none;padding:0 14px 8px}
+.zsq input{width:100%;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit}
+.zsgh{display:flex;align-items:center;justify-content:space-between;width:calc(100% - 8px);border:0;background:none;text-align:left;min-height:40px;padding:0;margin-left:4px;margin-right:4px}
+.zsgh em{font-style:normal;font-weight:600;opacity:.7;margin-left:4px}
+.zsgh .ico{width:16px;height:16px;transition:transform .15s}
+.zsgh[aria-expanded="true"] .ico{transform:rotate(90deg)}
+/* bintang favorit di pemilih lagu */
+.zsf{flex:none;width:40px;height:40px;margin:-8px -6px -8px 0;display:grid;place-items:center;border-radius:50%;color:var(--mut);font-size:22px;line-height:1}
+.zsf.on{color:var(--ac)}
+.zsf:active{background:var(--ac2)}
+
+/* ---------- layar lirik tanpa kotak: tanpa latar, garis, dan bayangan supaya lebih lega ---------- */
+.lyv{background:transparent;border:0;border-radius:0;box-shadow:none;padding-left:14px;padding-right:14px}

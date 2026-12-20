@@ -36,6 +36,7 @@ function show(i){
   const d=i>=0&&LIRIK.get(i);
   if(!d){body.innerHTML='<div class="hint">Belum ada lagu. Buka Alat → Lagu &amp; lirik, lalu tempel lagu.</div>';lines=[];durs=[];return}
   cur=d.name;curBy=d.pencipta;curArt=d.artis||'';try{localStorage.setItem(KP,d.name)}catch(e){}
+  try{const KR='tj-lirik-recent';let r=JSON.parse(localStorage.getItem(KR)||'[]');if(!Array.isArray(r))r=[];localStorage.setItem(KR,JSON.stringify([d.name].concat(r.filter(x=>x!==d.name)).slice(0,5)))}catch(e){} /* 5 lagu terakhir dipakai, dibaca pemilih lagu (panel.js) */
   const sv=+spd[cur];setSpeed(sv>=.4&&sv<=3?sv:1,true);
   curP=d.parsed;{const cv=+cpo[cur];cap=cv>=0&&cv<=7?cv|0:0}{const tv=+trs[cur];tr=tv>=-6&&tv<=6?tv|0:0}
   paintBody();paintCapo();

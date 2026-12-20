@@ -330,9 +330,9 @@ if(g('lrMk'))g('lrMk').onclick=()=>{
 };
 
 /* ---------- cadangan & pulihkan: satu berkas JSON berisi lagu lirik, progresi-ku, dan kecepatan per lagu ---------- */
-const KSP='tj-lirik-speeds',KCP='tj-lirik-capo',KTP='tj-lirik-trans',KPR='tj-songs',KBT='tj-backup-t',KBS='tj-backup-sig';
+const KSP='tj-lirik-speeds',KCP='tj-lirik-capo',KTP='tj-lirik-trans',KPR='tj-songs',KFV='tj-lirik-fav',KBT='tj-backup-t',KBS='tj-backup-sig';
 const rd=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}};
-function snapshot(){return{lirik:songs.map(s=>{const o={n:s.n,raw:s.raw};if(s.p)o.p=s.p;if(s.a)o.a=s.a;return o}),progresi:rd(KPR,[]),kecepatan:rd(KSP,{}),capo:rd(KCP,{}),transpose:rd(KTP,{})}}
+function snapshot(){return{lirik:songs.map(s=>{const o={n:s.n,raw:s.raw};if(s.p)o.p=s.p;if(s.a)o.a=s.a;return o}),progresi:rd(KPR,[]),kecepatan:rd(KSP,{}),capo:rd(KCP,{}),transpose:rd(KTP,{}),favorit:(a=>Array.isArray(a)?a.filter(x=>typeof x==='string'):[])(rd(KFV,[]))}}
 function sig(o){const t=JSON.stringify(o);let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return t.length+':'+h}
 function bkInfo(){
   const o=snapshot(),n=o.lirik.length+o.progresi.length;let t=0,s='';
@@ -346,7 +346,7 @@ function bkInfo(){
 g('lrExp').onclick=()=>{
   const o=snapshot();
   if(!o.lirik.length&&!o.progresi.length){toast('Belum ada lagu untuk dicadangkan');return}
-  const out={app:'teman-jamming',v:1,dibuat:new Date().toISOString(),lirik:o.lirik,progresi:o.progresi,kecepatan:o.kecepatan,capo:o.capo,transpose:o.transpose};
+  const out={app:'teman-jamming',v:1,dibuat:new Date().toISOString(),lirik:o.lirik,progresi:o.progresi,kecepatan:o.kecepatan,capo:o.capo,transpose:o.transpose,favorit:o.favorit};
   try{
     const a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(out,null,1)],{type:'application/json'}));
     a.href=u;a.download='teman-jamming-cadangan-'+new Date().toISOString().slice(0,10)+'.json';
@@ -379,7 +379,10 @@ g('lrFile').onchange=()=>{
     Object.keys(kc).forEach(k=>{const v=+kc[k];if(v>=1&&v<=7&&v===Math.floor(v))cp[k]=v});
     const tp=rd(KTP,{}),kt=d.transpose&&typeof d.transpose==='object'?d.transpose:{};
     Object.keys(kt).forEach(k=>{const v=+kt[k];if(v>=-6&&v<=6&&v!==0&&v===Math.floor(v))tp[k]=v});
+    const fv0=rd(KFV,[]),fav=Array.isArray(fv0)?fv0.filter(x=>typeof x==='string'):[];
+    (Array.isArray(d.favorit)?d.favorit:[]).forEach(x=>{if(typeof x==='string'&&x.trim()&&!fav.includes(x.slice(0,40)))fav.push(x.slice(0,40))});
     try{
+      localStorage.setItem(KFV,JSON.stringify(fav));
       localStorage.setItem(KTP,JSON.stringify(tp));
       localStorage.setItem(KCP,JSON.stringify(cp));
       localStorage.setItem(K,JSON.stringify(songs));localStorage.setItem(K+'-seed','1');

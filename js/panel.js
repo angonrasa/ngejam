@@ -216,10 +216,10 @@ $('tune').oninput=e=>{tune=+e.target.value;paintTune();saveInst()};
   const zsBack=document.createElement('div');zsBack.id='zsBack';
   const zsSheet=document.createElement('section');zsSheet.id='zsSheet';
   zsSheet.setAttribute('role','dialog');zsSheet.setAttribute('aria-modal','true');zsSheet.setAttribute('aria-hidden','true');
-  zsSheet.innerHTML='<div class="zsh"><b id="zsT"></b><button id="zsX" aria-label="Tutup">'+ICO('x')+'</button></div><div class="zsl" id="zsL" role="listbox"></div>';
+  zsSheet.innerHTML='<div class="zsh"><b id="zsT"></b><button id="zsX" aria-label="Tutup">'+ICO('x')+'</button></div><div class="zsq" id="zsQw" hidden><input type="search" id="zsQ" placeholder="Cari judul atau artis" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Cari di daftar"></div><div class="zsl" id="zsL" role="listbox"></div>';
   document.body.append(zsBack,zsSheet);
-  const zsL=zsSheet.querySelector('#zsL');
-  let cur=null,curBtn=null;
+  const zsL=zsSheet.querySelector('#zsL'),zsQ=zsSheet.querySelector('#zsQ'),zsQw=zsSheet.querySelector('#zsQw');
+  let cur=null,curBtn=null,grp=[],openG=new Set(),fold=false,rec=[];
   const dV=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');
   const dI=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'selectedIndex');
 
@@ -235,26 +235,55 @@ $('tune').oninput=e=>{tune=+e.target.value;paintTune();saveInst()};
     if(l)return l.firstChild&&l.firstChild.nodeType===3?l.firstChild.textContent.trim().replace(/:$/,''):l.textContent.trim();
     return sel.getAttribute('aria-label')||'Pilih';
   }
+  /* daftar panjang (>8 pilihan): kotak cari; >12 pilihan dan >2 kelompok: kelompok dilipat (yang berisi pilihan sekarang tetap terbuka);
+     daftar lagu (lrPick): bagian "Terakhir dipakai" di atas. Pilihan pendek (kunci, capo, dst.) tampil seperti biasa. */
+  const row=it=>'<button type="button" class="zso'+(it.o.selected?' on':'')+'" role="option" aria-selected="'+it.o.selected+'" data-i="'+it.i+'"'+(it.o.disabled?' disabled':'')+'><span class="zst"><b>'+E(it.p.t)+'</b>'+(it.p.s?'<small>'+E(it.p.s)+'</small>':'')+'</span><i class="zsr"></i></button>';
+  function renderPick(){
+    const q=zsQ.value.trim().toLowerCase(),sr=!!q,keep=zsL.scrollTop;
+    let h='';
+    if(!sr&&rec.length>1)h+='<div class="zsg">Terakhir dipakai</div><div class="zsc">'+rec.map(row).join('')+'</div>';
+    grp.forEach((G,k)=>{
+      const its=sr?G.items.filter(it=>(it.p.t+' '+it.p.s+' '+it.p.g).toLowerCase().includes(q)):G.items;
+      if(!its.length)return;
+      const head=grp.length>1&&G.name,open=sr||!fold||!head||openG.has(k);
+      if(head)h+=fold&&!sr?'<button type="button" class="zsg zsgh" data-k="'+k+'" aria-expanded="'+open+'"><span>'+E(G.name)+' <em>'+G.items.length+'</em></span>'+ICO('chev')+'</button>':'<div class="zsg">'+E(G.name)+'</div>';
+      h+='<div class="zsc"'+(open?'':' hidden')+'>'+its.map(row).join('')+'</div>';
+    });
+    zsL.innerHTML=h||'<div class="zsg">Tidak ada yang cocok</div>';
+    zsL.scrollTop=keep;
+  }
   function openPick(sel,btn){
     cur=sel;curBtn=btn;
-    const groups=[],map={};
+    grp=[];rec=[];const map={},all=[];
     [...sel.options].forEach((o,i)=>{
       const p=parts(sel,o);let G=map[p.g];
-      if(!G){G=map[p.g]={name:p.g,items:[]};groups.push(G)}
-      G.items.push({o,i,p});
+      if(!G){G=map[p.g]={name:p.g,items:[]};grp.push(G)}
+      const it={o,i,p};G.items.push(it);all.push(it);
     });
-    zsL.innerHTML=groups.map(G=>(groups.length>1&&G.name?'<div class="zsg">'+E(G.name)+'</div>':'')
-      +'<div class="zsc">'+G.items.map(it=>'<button type="button" class="zso'+(it.o.selected?' on':'')+'" role="option" aria-selected="'+it.o.selected+'" data-i="'+it.i+'"'+(it.o.disabled?' disabled':'')+'><span class="zst"><b>'+E(it.p.t)+'</b>'+(it.p.s?'<small>'+E(it.p.s)+'</small>':'')+'</span><i class="zsr"></i></button>').join('')+'</div>').join('');
+    const many=sel.options.length>8;
+    fold=grp.length>2&&sel.options.length>12;
+    openG=new Set();grp.forEach((G,k)=>{if(G.items.some(it=>it.o.selected))openG.add(k)});
+    if(many&&sel.id==='lrPick'){
+      try{const r=JSON.parse(localStorage.getItem('tj-lirik-recent')||'[]');
+        if(Array.isArray(r))r.forEach(n=>{const it=all.find(x=>x.o.text.replace(/^\u2726\s*/,'')===n);if(it&&!rec.includes(it))rec.push(it)})}catch(e){}
+      rec=rec.slice(0,5);
+    }
+    zsQ.value='';zsQw.hidden=!many;
+    zsL.scrollTop=0;renderPick();
     zsSheet.querySelector('#zsT').textContent=titleOf(sel);
     zsBack.classList.add('open');zsSheet.classList.add('open');zsSheet.setAttribute('aria-hidden','false');
     zsL.scrollTop=0;
-    const on=zsL.querySelector('.on');if(on)on.scrollIntoView({block:'center'});
+    if(rec.length<2){const on=zsL.querySelector('.zso.on');if(on)on.scrollIntoView({block:'center'})}
   }
   function closePick(){
     zsBack.classList.remove('open');zsSheet.classList.remove('open');zsSheet.setAttribute('aria-hidden','true');
+    zsQ.value='';
     const b=curBtn;cur=curBtn=null;if(b)try{b.focus({preventScroll:true})}catch(e){}
   }
+  zsQ.oninput=()=>{renderPick();zsL.scrollTop=0};
   zsL.onclick=e=>{
+    const h=e.target.closest('.zsgh');
+    if(h&&cur){const k=+h.dataset.k;if(openG.has(k))openG.delete(k);else openG.add(k);renderPick();return}
     const b=e.target.closest('.zso');if(!b||!cur)return;
     const sel=cur,i=+b.dataset.i,changed=sel.selectedIndex!==i;
     sel.selectedIndex=i;
