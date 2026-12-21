@@ -236,14 +236,31 @@ $('tune').oninput=e=>{tune=+e.target.value;paintTune();saveInst()};
     return sel.getAttribute('aria-label')||'Pilih';
   }
   /* daftar panjang (>8 pilihan): kotak cari; >12 pilihan dan >2 kelompok: kelompok dilipat (yang berisi pilihan sekarang tetap terbuka);
-     daftar lagu (lrPick): bagian "Terakhir dipakai" di atas. Pilihan pendek (kunci, capo, dst.) tampil seperti biasa. */
-  const row=it=>'<button type="button" class="zso'+(it.o.selected?' on':'')+'" role="option" aria-selected="'+it.o.selected+'" data-i="'+it.i+'"'+(it.o.disabled?' disabled':'')+'><span class="zst"><b>'+E(it.p.t)+'</b>'+(it.p.s?'<small>'+E(it.p.s)+'</small>':'')+'</span><i class="zsr"></i></button>';
+     daftar lagu (lrPick): cari juga di isi lirik (harakat diabaikan), bintang Favorit, dan "Terakhir dipakai" di atas. Pilihan pendek tampil seperti biasa. */
+  const KFAV='tj-lirik-fav',nz=s=>String(s).toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,''),nmOf=it=>it.o.text.replace(/^\u2726\s*/,'');
+  let favs=[],favOn=false,allIt=[],lyc={};
+  const saveFav=()=>{try{localStorage.setItem(KFAV,JSON.stringify(favs))}catch(e){}};
+  const row=it=>'<button type="button" class="zso'+(it.o.selected?' on':'')+'" role="option" aria-selected="'+it.o.selected+'" data-i="'+it.i+'"'+(it.o.disabled?' disabled':'')+'><span class="zst"><b>'+E(it.p.t)+'</b>'+(it.p.s?'<small>'+E(it.p.s)+'</small>':'')+'</span>'+(favOn?'<span class="zsf'+(favs.includes(nmOf(it))?' on':'')+'" role="button" aria-label="Favorit" data-n="'+E(nmOf(it))+'">'+(favs.includes(nmOf(it))?'\u2605':'\u2606')+'</span>':'')+'<i class="zsr"></i></button>';
+  /* isi lirik (tanpa chord, tanpa harakat) untuk satu lagu; dihitung sekali per pembukaan */
+  function lyOf(it){
+    if(lyc[it.i]!==undefined)return lyc[it.i];
+    let t='';try{const d=window.LIRIK&&LIRIK.get(+it.o.value);if(d)d.parsed.secs.forEach(s=>s.lines.forEach(l=>{if(l.seg)t+=l.seg.map(x=>x.t||'').join('')+' '}))}catch(e){}
+    return lyc[it.i]=t.replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/\s+/g,' ').trim();
+  }
   function renderPick(){
-    const q=zsQ.value.trim().toLowerCase(),sr=!!q,keep=zsL.scrollTop;
+    const qn=nz(zsQ.value.trim()),sr=!!qn,keep=zsL.scrollTop,ly=favOn&&qn.length>=2;
+    const match=it=>{
+      if(nz(it.p.t+' '+it.p.s+' '+it.p.g).includes(qn))return it;
+      if(!ly)return null;
+      const t=lyOf(it),j=t.toLowerCase().indexOf(qn);if(j<0)return null;
+      return{o:it.o,i:it.i,p:{g:it.p.g,t:it.p.t,s:'\u2026'+t.slice(Math.max(0,j-12),j+qn.length+28).trim()+'\u2026'}};
+    };
     let h='';
+    if(!sr&&favOn){const fi=favs.map(n=>allIt.find(x=>nmOf(x)===n)).filter(Boolean).sort((x,y)=>nmOf(x).localeCompare(nmOf(y)));
+      if(fi.length)h+='<div class="zsg">Favorit \u2605</div><div class="zsc">'+fi.map(row).join('')+'</div>'}
     if(!sr&&rec.length>1)h+='<div class="zsg">Terakhir dipakai</div><div class="zsc">'+rec.map(row).join('')+'</div>';
     grp.forEach((G,k)=>{
-      const its=sr?G.items.filter(it=>(it.p.t+' '+it.p.s+' '+it.p.g).toLowerCase().includes(q)):G.items;
+      const its=sr?G.items.map(match).filter(Boolean):G.items;
       if(!its.length)return;
       const head=grp.length>1&&G.name,open=sr||!fold||!head||openG.has(k);
       if(head)h+=fold&&!sr?'<button type="button" class="zsg zsgh" data-k="'+k+'" aria-expanded="'+open+'"><span>'+E(G.name)+' <em>'+G.items.length+'</em></span>'+ICO('chev')+'</button>':'<div class="zsg">'+E(G.name)+'</div>';
@@ -254,26 +271,28 @@ $('tune').oninput=e=>{tune=+e.target.value;paintTune();saveInst()};
   }
   function openPick(sel,btn){
     cur=sel;curBtn=btn;
-    grp=[];rec=[];const map={},all=[];
+    grp=[];rec=[];allIt=[];lyc={};const map={};
     [...sel.options].forEach((o,i)=>{
       const p=parts(sel,o);let G=map[p.g];
       if(!G){G=map[p.g]={name:p.g,items:[]};grp.push(G)}
-      const it={o,i,p};G.items.push(it);all.push(it);
+      const it={o,i,p};G.items.push(it);allIt.push(it);
     });
     const many=sel.options.length>8;
     fold=grp.length>2&&sel.options.length>12;
     openG=new Set();grp.forEach((G,k)=>{if(G.items.some(it=>it.o.selected))openG.add(k)});
-    if(many&&sel.id==='lrPick'){
-      try{const r=JSON.parse(localStorage.getItem('tj-lirik-recent')||'[]');
-        if(Array.isArray(r))r.forEach(n=>{const it=all.find(x=>x.o.text.replace(/^\u2726\s*/,'')===n);if(it&&!rec.includes(it))rec.push(it)})}catch(e){}
+    favOn=sel.id==='lrPick';favs=[];
+    if(favOn){
+      try{const f=JSON.parse(localStorage.getItem(KFAV)||'[]');if(Array.isArray(f))favs=f.filter(x=>typeof x==='string')}catch(e){}
+      if(many)try{const r=JSON.parse(localStorage.getItem('tj-lirik-recent')||'[]');
+        if(Array.isArray(r))r.forEach(n=>{if(favs.includes(n))return;const it=allIt.find(x=>nmOf(x)===n);if(it&&!rec.includes(it))rec.push(it)})}catch(e){}
       rec=rec.slice(0,5);
     }
-    zsQ.value='';zsQw.hidden=!many;
+    zsQ.value='';zsQ.placeholder=favOn?'Cari judul, artis, atau lirik':'Cari di daftar';zsQw.hidden=!many;
     zsL.scrollTop=0;renderPick();
     zsSheet.querySelector('#zsT').textContent=titleOf(sel);
     zsBack.classList.add('open');zsSheet.classList.add('open');zsSheet.setAttribute('aria-hidden','false');
     zsL.scrollTop=0;
-    if(rec.length<2){const on=zsL.querySelector('.zso.on');if(on)on.scrollIntoView({block:'center'})}
+    if(rec.length<2&&!favs.length){const on=zsL.querySelector('.zso.on');if(on)on.scrollIntoView({block:'center'})}
   }
   function closePick(){
     zsBack.classList.remove('open');zsSheet.classList.remove('open');zsSheet.setAttribute('aria-hidden','true');
@@ -282,6 +301,8 @@ $('tune').oninput=e=>{tune=+e.target.value;paintTune();saveInst()};
   }
   zsQ.oninput=()=>{renderPick();zsL.scrollTop=0};
   zsL.onclick=e=>{
+    const st=e.target.closest('.zsf');
+    if(st&&cur){const n=st.dataset.n,k=favs.indexOf(n);if(k>=0)favs.splice(k,1);else favs.push(n);saveFav();renderPick();return}
     const h=e.target.closest('.zsgh');
     if(h&&cur){const k=+h.dataset.k;if(openG.has(k))openG.delete(k);else openG.add(k);renderPick();return}
     const b=e.target.closest('.zso');if(!b||!cur)return;

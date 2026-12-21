@@ -44,3 +44,5 @@ body{font-family:var(--arab),system-ui,sans-serif}
 .ln.ar .ws{direction:rtl}
 .ln.ar .w{text-align:right;font-size:1.3em;line-height:1.7}
 .ln.ar .w b{direction:ltr;unicode-bidi:isolate;text-align:right;font-size:.77em;line-height:1.5}
+/* tab gitar di Pratinjau: monospace rapat rata kiri */
+.lln.tab{font-family:"Roboto Mono","Noto Sans Mono","DejaVu Sans Mono","Droid Sans Mono",monospace;font-size:14px;line-height:1.25;margin:0;white-space:pre;overflow-x:auto}

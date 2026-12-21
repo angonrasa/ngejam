@@ -118,6 +118,13 @@ function lyHtml(seg,cap){
   flush();
   return out;
 }
+/* baris tab gitar (mis. "e|---3--2---|", "Eb|--3--|"): tanpa chord, diawali nama senar lalu "|", isinya garis, angka, dan tanda teknik. Dirender monospace rapat lewat CSS .lln.tab */
+const TABL=/^\s*[A-Ga-g][#b]?\s?\|[-0-9|~\/\\^()hpbrsxXtT.<>*+=\s]*$/;
+function isTab(seg){
+  if(seg.some(x=>x.c))return false;
+  const t=seg.map(x=>x.t||'').join('');
+  return t.indexOf('--')>=0&&TABL.test(t);
+}
 /* baris Arab (sholawat dll): huruf Arab lebih banyak daripada huruf Latin -> baris dirender kanan ke kiri (dir=rtl), font LPMQ lewat CSS .lln.ar */
 const AR_RE=/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/g;
 function isAr(seg){
@@ -132,6 +139,7 @@ function render(p,cap,tr){
   return p.secs.map(s=>'<div class="lsec">'+(s.label?'<div class="llab">'+E(s.label)+'</div>':'')+s.lines.map(l=>{
     if(l.k==='gap')return'<div class="lgap"></div>';
     if(l.k==='mk')return'<div class="lln lmk">\u21ba Kembali ke '+E(l.t)+(l.n>1?' ('+l.n+'\u00d7)':'')+'</div>';
+    if(l.k==='ly'&&isTab(l.seg))return'<div class="lln tab">'+E(l.seg.map(x=>x.t||'').join(''))+'</div>';
     if(l.k==='ly')return isAr(l.seg)?'<div class="lln ar" dir="rtl">'+lyHtml(l.seg,k)+'</div>':'<div class="lln">'+lyHtml(l.seg,k)+'</div>';
     return'<div class="lln lch">'+l.seg.map(g=>'<span class="cw">'+bt(shape(g.c,k),g)+'<i>'+(E(g.t)||'&nbsp;')+'</i></span>').join('')+'</div>';
   }).join('')+'</div>').join('');

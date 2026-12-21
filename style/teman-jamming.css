@@ -796,3 +796,10 @@ textarea.lrin{font-family:var(--arab),ui-monospace,Menlo,Consolas,monospace}
 
 /* ---------- layar lirik tanpa kotak: tanpa latar, garis, dan bayangan supaya lebih lega ---------- */
 .lyv{background:transparent;border:0;border-radius:0;box-shadow:none;padding-left:14px;padding-right:14px}
+
+/* ---------- tab gitar: monospace, rapat, rata kiri (teks langsung di dalam baris, tanpa pembungkus chord); layar boleh digeser ke samping kalau tab lebih lebar ---------- */
+.lyv{overflow-x:auto}
+.lyv .lln.tab{display:block;text-align:left;font-family:"Roboto Mono","Noto Sans Mono","DejaVu Sans Mono","Droid Sans Mono",monospace;font-size:calc(var(--lyf)*.72);line-height:1.2;margin:0;padding:0;white-space:pre;letter-spacing:0;opacity:.85;cursor:pointer}
+.lyv .lln.tab.now{opacity:1}
+.lyv .lln.tab+.lln:not(.tab){margin-top:1em}
+.lyv .lln:not(.tab)+.lln.tab{margin-top:.6em}
